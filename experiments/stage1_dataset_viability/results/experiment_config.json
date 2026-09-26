@@ -1,0 +1,99 @@
+{
+  "script_version": "1.0.0",
+  "run_timestamp_utc": "2026-09-12T12:40:33.372434+00:00",
+  "random_seed": 42,
+  "python_version": "3.11.7",
+  "pandas_version": "2.3.2",
+  "numpy_version": "2.2.6",
+  "scipy_version": "1.17.0",
+  "dataset_files": {
+    "transaction_file": "data\\raw\\ieee-cis\\train_transaction.csv",
+    "identity_file": "data\\raw\\ieee-cis\\train_identity.csv"
+  },
+  "n_rows_transaction_full": 590540,
+  "n_rows_analysis_frame": 590540,
+  "n_windows_requested": 4,
+  "n_windows_actual": 4,
+  "reference_window": 0,
+  "window_boundaries": [
+    {
+      "window_id": 0,
+      "n_rows": 147635,
+      "dt_min": 86400.0,
+      "dt_max": 3027036.0,
+      "elapsed_days_min": 1.0,
+      "elapsed_days_max": 35.03513888888889
+    },
+    {
+      "window_id": 1,
+      "n_rows": 147635,
+      "dt_min": 3027065.0,
+      "dt_max": 7306520.0,
+      "elapsed_days_min": 35.03547453703704,
+      "elapsed_days_max": 84.5662037037037
+    },
+    {
+      "window_id": 2,
+      "n_rows": 147635,
+      "dt_min": 7306535.0,
+      "dt_max": 11246605.0,
+      "elapsed_days_min": 84.56637731481482,
+      "elapsed_days_max": 130.16903935185186
+    },
+    {
+      "window_id": 3,
+      "n_rows": 147635,
+      "dt_min": 11246665.0,
+      "dt_max": 15811131.0,
+      "elapsed_days_min": 130.1697337962963,
+      "elapsed_days_max": 182.99920138888888
+    }
+  ],
+  "numeric_features": [
+    "TransactionAmt",
+    "C1",
+    "C2",
+    "C5",
+    "C13",
+    "C14",
+    "D1",
+    "D4",
+    "D10",
+    "D15",
+    "dist1",
+    "dist2"
+  ],
+  "categorical_features": [
+    "ProductCD",
+    "card4",
+    "card6",
+    "P_emaildomain",
+    "R_emaildomain",
+    "M4",
+    "M6"
+  ],
+  "id_like_categorical_features": [
+    "card1",
+    "card2",
+    "card3",
+    "card5",
+    "addr1",
+    "addr2"
+  ],
+  "excluded_expected_columns_not_found": [],
+  "segment_definitions": {
+    "amount_bucket": "TransactionAmt bucketed into fixed, pre-defined ranges (<=50, 50-200, 200-500, >500), independent of the observed data. Justification: amount extremes are a commonly cited fraud signal; this tests whether the amount-fraud relationship shifts over time.",
+    "product_cd": "Raw ProductCD category (fixed schema categories). Justification: product category groups transactions by type/channel, a structural driver of differing fraud base rates.",
+    "card_type": "Raw card6 category (credit/debit/other; fixed schema categories). Justification: credit vs. debit transactions commonly carry different fraud base rates.",
+    "has_identity_info": "Boolean: TransactionID present in train_identity.csv. Substitutes for the 'new_device' example segment in the project spec, which cannot be defined without a persistent entity key that this dataset does not provide. Justification: proxy for whether additional device/verification data was captured for the transaction; a structural, label-independent split."
+  },
+  "psi_bins": 10,
+  "topk_categories": 20,
+  "psi_flag_minor": 0.1,
+  "psi_flag_major": 0.25,
+  "js_flag": 0.1,
+  "missingness_flag_delta": 0.05,
+  "segment_rate_flag_relative": 0.3,
+  "alpha_nominal": 0.05,
+  "runtime_seconds": 28.4
+}

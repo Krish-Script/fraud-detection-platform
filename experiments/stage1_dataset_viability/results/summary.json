@@ -1,0 +1,301 @@
+{
+  "dataset": {
+    "n_rows_full": 590540,
+    "n_columns_full": 394
+  },
+  "temporal_windows": [
+    {
+      "window_id": 0,
+      "n_rows": 147635,
+      "dt_min": 86400.0,
+      "dt_max": 3027036.0,
+      "elapsed_days_min": 1.0,
+      "elapsed_days_max": 35.03513888888889
+    },
+    {
+      "window_id": 1,
+      "n_rows": 147635,
+      "dt_min": 3027065.0,
+      "dt_max": 7306520.0,
+      "elapsed_days_min": 35.03547453703704,
+      "elapsed_days_max": 84.5662037037037
+    },
+    {
+      "window_id": 2,
+      "n_rows": 147635,
+      "dt_min": 7306535.0,
+      "dt_max": 11246605.0,
+      "elapsed_days_min": 84.56637731481482,
+      "elapsed_days_max": 130.16903935185186
+    },
+    {
+      "window_id": 3,
+      "n_rows": 147635,
+      "dt_min": 11246665.0,
+      "dt_max": 15811131.0,
+      "elapsed_days_min": 130.1697337962963,
+      "elapsed_days_max": 182.99920138888888
+    }
+  ],
+  "px_feature_drift": {
+    "numeric_features_tested": 12,
+    "numeric_psi_major_count": 0,
+    "numeric_psi_minor_count": 1,
+    "categorical_features_tested": 13,
+    "categorical_psi_major_count": 5,
+    "categorical_psi_minor_count": 3,
+    "categorical_js_flagged_count": 0,
+    "note": "Counts are triage signals against documented convention thresholds, not proof of meaningful drift. See the detailed CSVs for which features and windows are involved."
+  },
+  "py_label_drift": {
+    "reference_fraud_rate": 0.026335218613472416,
+    "per_window": [
+      {
+        "window_id": 1,
+        "fraud_rate": 0.04068141023470044,
+        "risk_ratio_vs_reference": 1.544753086419753,
+        "p_value_vs_reference": 0.0
+      },
+      {
+        "window_id": 2,
+        "fraud_rate": 0.03839875368306973,
+        "risk_ratio_vs_reference": 1.4580761316872428,
+        "p_value_vs_reference": 0.0
+      },
+      {
+        "window_id": 3,
+        "fraud_rate": 0.03454465404544993,
+        "risk_ratio_vs_reference": 1.3117283950617284,
+        "p_value_vs_reference": 0.0
+      }
+    ],
+    "note": "A change in fraud rate is evidence of P(Y) drift only. It does not by itself establish concept drift."
+  },
+  "pyx_segment_evidence": {
+    "segments_evaluated": [
+      "amount_bucket",
+      "product_cd",
+      "card_type",
+      "has_identity_info"
+    ],
+    "n_segment_window_combinations_flagged": 29,
+    "flagged_detail": [
+      {
+        "segment": "amount_bucket",
+        "segment_value": "high_200-500",
+        "window_id": 1,
+        "fraud_rate": 0.054791419029829626,
+        "relative_change_vs_reference": 0.583312240815677
+      },
+      {
+        "segment": "amount_bucket",
+        "segment_value": "low_<=50",
+        "window_id": 1,
+        "fraud_rate": 0.04418657825540185,
+        "relative_change_vs_reference": 0.7056209392718208
+      },
+      {
+        "segment": "amount_bucket",
+        "segment_value": "medium_50-200",
+        "window_id": 1,
+        "fraud_rate": 0.03536131254024694,
+        "relative_change_vs_reference": 0.4312317910897596
+      },
+      {
+        "segment": "amount_bucket",
+        "segment_value": "high_200-500",
+        "window_id": 2,
+        "fraud_rate": 0.04709616985845129,
+        "relative_change_vs_reference": 0.3609419787398437
+      },
+      {
+        "segment": "amount_bucket",
+        "segment_value": "low_<=50",
+        "window_id": 2,
+        "fraud_rate": 0.044404714882647654,
+        "relative_change_vs_reference": 0.7140411069730184
+      },
+      {
+        "segment": "amount_bucket",
+        "segment_value": "very_high_>500",
+        "window_id": 2,
+        "fraud_rate": 0.060842175066312995,
+        "relative_change_vs_reference": 1.2849616858237547
+      },
+      {
+        "segment": "amount_bucket",
+        "segment_value": "low_<=50",
+        "window_id": 3,
+        "fraud_rate": 0.0395770995411929,
+        "relative_change_vs_reference": 0.5276930769096476
+      },
+      {
+        "segment": "amount_bucket",
+        "segment_value": "very_high_>500",
+        "window_id": 3,
+        "fraud_rate": 0.05310902193633515,
+        "relative_change_vs_reference": 0.9945388238312532
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "C",
+        "window_id": 1,
+        "fraud_rate": 0.12762673631722665,
+        "relative_change_vs_reference": 0.48591050827545074
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "H",
+        "window_id": 1,
+        "fraud_rate": 0.14383043149129449,
+        "relative_change_vs_reference": 6.220220134838808
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "R",
+        "window_id": 1,
+        "fraud_rate": 0.10278071101724745,
+        "relative_change_vs_reference": 7.960491482759947
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "S",
+        "window_id": 1,
+        "fraud_rate": 0.08892548373816385,
+        "relative_change_vs_reference": 1.8420225307833378
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "C",
+        "window_id": 2,
+        "fraud_rate": 0.12649255765770678,
+        "relative_change_vs_reference": 0.4727056889948463
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "H",
+        "window_id": 2,
+        "fraud_rate": 0.09297052154195011,
+        "relative_change_vs_reference": 3.6670765332737156
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "R",
+        "window_id": 2,
+        "fraud_rate": 0.06365990504963315,
+        "relative_change_vs_reference": 4.549913318801841
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "S",
+        "window_id": 2,
+        "fraud_rate": 0.07486365889935548,
+        "relative_change_vs_reference": 1.3926122904804117
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "C",
+        "window_id": 3,
+        "fraud_rate": 0.13015539964592485,
+        "relative_change_vs_reference": 0.5153507926580599
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "H",
+        "window_id": 3,
+        "fraud_rate": 0.06027000964320154,
+        "relative_change_vs_reference": 2.025526188309542
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "R",
+        "window_id": 3,
+        "fraud_rate": 0.046578233343382576,
+        "relative_change_vs_reference": 3.0607216959741392
+      },
+      {
+        "segment": "product_cd",
+        "segment_value": "S",
+        "window_id": 3,
+        "fraud_rate": 0.0547536087605774,
+        "relative_change_vs_reference": 0.7499032133178476
+      },
+      {
+        "segment": "card_type",
+        "segment_value": "credit",
+        "window_id": 1,
+        "fraud_rate": 0.09172208209126347,
+        "relative_change_vs_reference": 1.4123538816612766
+      },
+      {
+        "segment": "card_type",
+        "segment_value": "missing",
+        "window_id": 1,
+        "fraud_rate": 0.0,
+        "relative_change_vs_reference": -1.0
+      },
+      {
+        "segment": "card_type",
+        "segment_value": "credit",
+        "window_id": 2,
+        "fraud_rate": 0.08517453261864295,
+        "relative_change_vs_reference": 1.2401488245417784
+      },
+      {
+        "segment": "card_type",
+        "segment_value": "missing",
+        "window_id": 2,
+        "fraud_rate": 0.026862026862026864,
+        "relative_change_vs_reference": -0.9059829059829059
+      },
+      {
+        "segment": "card_type",
+        "segment_value": "credit",
+        "window_id": 3,
+        "fraud_rate": 0.06667652276759314,
+        "relative_change_vs_reference": 0.7536384352247553
+      },
+      {
+        "segment": "card_type",
+        "segment_value": "missing",
+        "window_id": 3,
+        "fraud_rate": 0.020188425302826378,
+        "relative_change_vs_reference": -0.9293405114401077
+      },
+      {
+        "segment": "has_identity_info",
+        "segment_value": "True",
+        "window_id": 1,
+        "fraud_rate": 0.1253628247051475,
+        "relative_change_vs_reference": 2.4958728934138867
+      },
+      {
+        "segment": "has_identity_info",
+        "segment_value": "True",
+        "window_id": 2,
+        "fraud_rate": 0.11191644365150163,
+        "relative_change_vs_reference": 2.1209065574964057
+      },
+      {
+        "segment": "has_identity_info",
+        "segment_value": "True",
+        "window_id": 3,
+        "fraud_rate": 0.0928686474075597,
+        "relative_change_vs_reference": 1.5897389268604212
+      }
+    ],
+    "note": "Segment-level fraud-rate shifts are hypothesis-generating evidence for concept drift, not proof. No retraining decision should be based on this Stage 1 script."
+  },
+  "missingness_drift": {
+    "feature_window_combinations_flagged": 21
+  },
+  "limitations": [
+    "This is a viability check, not a production drift-monitoring result.",
+    "P(X) results cover a pre-registered subset of features, not all ~394 raw columns; the anonymized V-columns are excluded from the interpretable feature contract and were not individually tested.",
+    "The 'new_device' example segment from the project spec is not implemented: IEEE-CIS has no persistent entity key, so 'new' cannot be defined without an identity-resolution heuristic that is out of scope here. 'has_identity_info' is used as a structurally related substitute.",
+    "Identity-based segments only cover rows present in train_identity.csv; check identity coverage in the profile output before trusting has_identity_info-based results.",
+    "P-values are reported for context only; given the dataset size, statistically significant p-values are expected even for small, practically unimportant effects. Effect sizes (PSI, JS, KS statistic, risk ratio) are the primary evidence.",
+    "Equal-count (quantile) windows were used instead of equal-duration calendar windows, to preserve statistical power per window given fraud is a minority class. Window durations are therefore uneven -- see temporal_windows for actual day ranges.",
+    "Categorical 'n_comp_categories_not_in_reference_topk' counts values outside the reference window's top-K categories, not strictly values never seen in the reference window at all."
+  ]
+}

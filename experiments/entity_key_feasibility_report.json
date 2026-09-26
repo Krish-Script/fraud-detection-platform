@@ -1,0 +1,151 @@
+{
+  "train_rows": 295270,
+  "validation_rows": 147635,
+  "final_holdout_rows_excluded": 147635,
+  "entity_fields": [
+    "card1",
+    "card2",
+    "card3",
+    "card5",
+    "addr1"
+  ],
+  "history_window_boundaries_seconds": {
+    "within_1h": 3600,
+    "within_24h": 86400
+  },
+  "cardinality": {
+    "train": {
+      "distinct_entities": 31681,
+      "total_transactions": 295270,
+      "singleton_entity_count": 13680,
+      "singleton_entity_proportion": 0.4318045516240018,
+      "transactions_per_entity_percentiles": {
+        "1": 1.0,
+        "5": 1.0,
+        "25": 1.0,
+        "50": 2.0,
+        "75": 5.0,
+        "95": 29.0,
+        "99": 121.20000000000073
+      },
+      "transactions_per_entity_max": 5009,
+      "transactions_per_entity_mean": 9.320097219153435
+    },
+    "validation": {
+      "distinct_entities": 19094,
+      "total_transactions": 147635,
+      "singleton_entity_count": 8131,
+      "singleton_entity_proportion": 0.42584057819210225,
+      "transactions_per_entity_percentiles": {
+        "1": 1.0,
+        "5": 1.0,
+        "25": 1.0,
+        "50": 2.0,
+        "75": 5.0,
+        "95": 24.0,
+        "99": 101.0
+      },
+      "transactions_per_entity_max": 2617,
+      "transactions_per_entity_mean": 7.732010055514821
+    },
+    "train_plus_validation_combined": {
+      "distinct_entities": 38014,
+      "total_transactions": 442905,
+      "singleton_entity_count": 15783,
+      "singleton_entity_proportion": 0.41518914084284736,
+      "transactions_per_entity_percentiles": {
+        "1": 1.0,
+        "5": 1.0,
+        "25": 1.0,
+        "50": 2.0,
+        "75": 6.0,
+        "95": 35.0,
+        "99": 154.0
+      },
+      "transactions_per_entity_max": 7626,
+      "transactions_per_entity_mean": 11.65110222549587
+    }
+  },
+  "point_in_time_history": {
+    "train": {
+      "any_prior_rate": 0.8927049818809902,
+      "prior_within_1h_rate": 0.25002540048091576,
+      "prior_within_24h_rate": 0.583449046635283,
+      "history_count_percentiles": {
+        "1": 0.0,
+        "5": 0.0,
+        "25": 4.0,
+        "50": 21.0,
+        "75": 126.0,
+        "90": 474.0,
+        "95": 985.0,
+        "99": 2570.0
+      }
+    },
+    "validation": {
+      "any_prior_rate": 0.9571036678294442,
+      "prior_within_1h_rate": 0.2463237037287906,
+      "prior_within_24h_rate": 0.5892708368611779,
+      "history_count_percentiles": {
+        "1": 0.0,
+        "5": 1.0,
+        "25": 14.0,
+        "50": 70.0,
+        "75": 395.0,
+        "90": 1320.0,
+        "95": 2528.0,
+        "99": 6148.6600000000035
+      }
+    }
+  },
+  "fraud_rate_by_history": {
+    "train": {
+      "split_overall_fraud_rate": 0.03350831442408643,
+      "with_any_prior": {
+        "n": 263589,
+        "fraud_rate": 0.03473968944075815,
+        "lift_vs_split": 1.0367483425482775
+      },
+      "without_any_prior": {
+        "n": 31681,
+        "fraud_rate": 0.02326315457214103,
+        "lift_vs_split": 0.6942502173555773
+      },
+      "with_prior_within_1h": {
+        "n": 73825,
+        "fraud_rate": 0.051649170335252285,
+        "lift_vs_split": 1.5413837199201477
+      },
+      "with_prior_within_24h": {
+        "n": 172275,
+        "fraud_rate": 0.04071397474967349,
+        "lift_vs_split": 1.2150409666804216
+      },
+      "note": "Descriptive only - not a causal or concept-drift claim. A difference here reflects, at most, correlation between prior entity activity and fraud in this dataset/window, consistent with the project's existing lift convention (segment rate / split rate), not a controlled comparison."
+    },
+    "validation": {
+      "split_overall_fraud_rate": 0.03839875368306973,
+      "with_any_prior": {
+        "n": 141302,
+        "fraud_rate": 0.03838586856520078,
+        "lift_vs_split": 0.9996644391644764
+      },
+      "without_any_prior": {
+        "n": 6333,
+        "fraud_rate": 0.03868624664456024,
+        "lift_vs_split": 1.0074870388727555
+      },
+      "with_prior_within_1h": {
+        "n": 36366,
+        "fraud_rate": 0.060716053456525323,
+        "lift_vs_split": 1.5811985450792232
+      },
+      "with_prior_within_24h": {
+        "n": 86997,
+        "fraud_rate": 0.0472430083795993,
+        "lift_vs_split": 1.2303266082416904
+      },
+      "note": "Descriptive only - not a causal or concept-drift claim. A difference here reflects, at most, correlation between prior entity activity and fraud in this dataset/window, consistent with the project's existing lift convention (segment rate / split rate), not a controlled comparison."
+    }
+  }
+}

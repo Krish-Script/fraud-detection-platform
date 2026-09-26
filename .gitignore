@@ -1,0 +1,22 @@
+# Data
+data/raw/
+*.csv
+*.zip
+
+# Build
+build/
+cmake-build-*/
+out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

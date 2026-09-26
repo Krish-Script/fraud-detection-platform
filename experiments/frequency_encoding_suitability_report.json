@@ -1,0 +1,459 @@
+{
+  "dataset_rows_total": 590540,
+  "train_rows": 295270,
+  "validation_rows": 147635,
+  "final_holdout_rows_excluded": 147635,
+  "report_alpha": 1.0,
+  "fields": {
+    "card1": {
+      "field": "card1",
+      "cardinality": {
+        "distinct_values_train": 11096,
+        "train_rows": 295270,
+        "singleton_category_count": 3211,
+        "singleton_category_proportion_of_K": 0.2893835616438356,
+        "rare_category_count": 7047,
+        "rare_category_proportion_of_K": 0.6350937274693583,
+        "count_distribution_percentiles": {
+          "1": 1.0,
+          "5": 1.0,
+          "25": 1.0,
+          "50": 3.0,
+          "75": 10.0,
+          "95": 70.0,
+          "99": 459.1999999999971
+        },
+        "count_min": 1,
+        "count_max": 7151
+      },
+      "unseen_category_stats": {
+        "distinct_validation_values": 7779,
+        "distinct_unseen_in_train": 1389,
+        "validation_rows_total": 147635,
+        "validation_rows_with_unseen_value": 2384,
+        "validation_row_unseen_rate": 0.016147932400853455
+      },
+      "alpha_sensitivity": {
+        "0": {
+          "unseen_category_value": 0.0,
+          "train_freq_std": 0.006145059740755082,
+          "train_freq_iqr": 0.005384901954143665,
+          "validation_freq_std": 0.006321213525249264,
+          "psi_train_vs_validation": 0.003759461155309633
+        },
+        "0.5": {
+          "unseen_category_value": 1.6621345797126502e-06,
+          "train_freq_std": 0.0060317261256066885,
+          "train_freq_iqr": 0.005285587963486228,
+          "validation_freq_std": 0.006204631097874298,
+          "psi_train_vs_validation": 0.003759461155309633
+        },
+        "1": {
+          "unseen_category_value": 3.2640697727554626e-06,
+          "train_freq_std": 0.005922497240727603,
+          "train_freq_iqr": 0.005189870938681186,
+          "validation_freq_std": 0.006092271066633864,
+          "psi_train_vs_validation": 0.003759461155309633
+        },
+        "5": {
+          "unseen_category_value": 1.4255167498218103e-05,
+          "train_freq_std": 0.005173062835788319,
+          "train_freq_iqr": 0.004533143264433357,
+          "validation_freq_std": 0.00532135343578147,
+          "psi_train_vs_validation": 0.003759461155309633
+        },
+        "10": {
+          "unseen_category_value": 2.4616596509366614e-05,
+          "train_freq_std": 0.0044665627591579955,
+          "train_freq_iqr": 0.003914038844989291,
+          "validation_freq_std": 0.004594600885213673,
+          "psi_train_vs_validation": 0.003759461155309633
+        }
+      },
+      "drift_inspection": {
+        "alpha_used_for_this_block": 1.0,
+        "ks_statistic": 0.01811223625833991,
+        "ks_p_value": 1.7734913092673128e-28,
+        "psi": 0.003759461155309633,
+        "note": "This is P(X) drift on the ENGINEERED FEATURE, evaluated for informational purposes only. It is not evidence of concept drift (P(Y|X)) and must not be used to select alpha."
+      },
+      "classification": "useful"
+    },
+    "card2": {
+      "field": "card2",
+      "cardinality": {
+        "distinct_values_train": 500,
+        "train_rows": 295270,
+        "singleton_category_count": 0,
+        "singleton_category_proportion_of_K": 0.0,
+        "rare_category_count": 0,
+        "rare_category_proportion_of_K": 0.0,
+        "count_distribution_percentiles": {
+          "1": 15.0,
+          "5": 24.0,
+          "25": 45.0,
+          "50": 88.0,
+          "75": 203.75,
+          "95": 2516.5499999999993,
+          "99": 9981.029999999968
+        },
+        "count_min": 8,
+        "count_max": 24031
+      },
+      "unseen_category_stats": {
+        "distinct_validation_values": 496,
+        "distinct_unseen_in_train": 1,
+        "validation_rows_total": 147635,
+        "validation_rows_with_unseen_value": 13,
+        "validation_row_unseen_rate": 8.805500050800962e-05
+      },
+      "alpha_sensitivity": {
+        "0": {
+          "unseen_category_value": 0.0,
+          "train_freq_std": 0.02971265980553991,
+          "train_freq_iqr": 0.057313645138347954,
+          "validation_freq_std": 0.02998760021399598,
+          "psi_train_vs_validation": 0.0066833592681499404
+        },
+        "0.5": {
+          "unseen_category_value": 1.6919328641039524e-06,
+          "train_freq_std": 0.02968752389273744,
+          "train_freq_iqr": 0.05726515971846237,
+          "validation_freq_std": 0.029962231710837145,
+          "psi_train_vs_validation": 0.0066833592681499404
+        },
+        "1": {
+          "unseen_category_value": 3.381005511038983e-06,
+          "train_freq_std": 0.029662430472264835,
+          "train_freq_iqr": 0.05721675626331271,
+          "validation_freq_std": 0.02993690609320281,
+          "psi_train_vs_validation": 0.0066833592681499404
+        },
+        "5": {
+          "unseen_category_value": 1.679148335963999e-05,
+          "train_freq_std": 0.02946319998919222,
+          "train_freq_iqr": 0.05683245457903751,
+          "validation_freq_std": 0.029735832069001558,
+          "psi_train_vs_validation": 0.0066833592681499404
+        },
+        "10": {
+          "unseen_category_value": 3.3303360309055184e-05,
+          "train_freq_std": 0.029217894097917765,
+          "train_freq_iqr": 0.05635927665101409,
+          "validation_freq_std": 0.02948825628663068,
+          "psi_train_vs_validation": 0.0066833592681499404
+        }
+      },
+      "drift_inspection": {
+        "alpha_used_for_this_block": 1.0,
+        "ks_statistic": 0.029803230941172487,
+        "ks_p_value": 2.2046686003578363e-76,
+        "psi": 0.0066833592681499404,
+        "note": "This is P(X) drift on the ENGINEERED FEATURE, evaluated for informational purposes only. It is not evidence of concept drift (P(Y|X)) and must not be used to select alpha."
+      },
+      "classification": "useful"
+    },
+    "card3": {
+      "field": "card3",
+      "cardinality": {
+        "distinct_values_train": 102,
+        "train_rows": 295270,
+        "singleton_category_count": 17,
+        "singleton_category_proportion_of_K": 0.16666666666666666,
+        "rare_category_count": 39,
+        "rare_category_proportion_of_K": 0.38235294117647056,
+        "count_distribution_percentiles": {
+          "1": 1.0,
+          "5": 1.0,
+          "25": 2.25,
+          "50": 8.0,
+          "75": 43.75,
+          "95": 471.8499999999995,
+          "99": 28501.109999999855
+        },
+        "count_min": 1,
+        "count_max": 260663
+      },
+      "unseen_category_stats": {
+        "distinct_validation_values": 77,
+        "distinct_unseen_in_train": 5,
+        "validation_rows_total": 147635,
+        "validation_rows_with_unseen_value": 10,
+        "validation_row_unseen_rate": 6.773461577539202e-05
+      },
+      "alpha_sensitivity": {
+        "0": {
+          "unseen_category_value": 0.0,
+          "train_freq_std": 0.2581088832146279,
+          "train_freq_iqr": 0.0,
+          "validation_freq_std": 0.26890513863762794,
+          "psi_train_vs_validation": 0.0013393854470784945
+        },
+        "0.5": {
+          "unseen_category_value": 1.6930729612861936e-06,
+          "train_freq_std": 0.2580643095031615,
+          "train_freq_iqr": 0.0,
+          "validation_freq_std": 0.26885870048365135,
+          "psi_train_vs_validation": 0.0013393854470784945
+        },
+        "1": {
+          "unseen_category_value": 3.3855612583454087e-06,
+          "train_freq_std": 0.2580197511842124,
+          "train_freq_iqr": 0.0,
+          "validation_freq_std": 0.26881227836603466,
+          "psi_train_vs_validation": 0.0013393854470784945
+        },
+        "5": {
+          "unseen_category_value": 1.690445601460545e-05,
+          "train_freq_std": 0.25766383780777324,
+          "train_freq_iqr": 0.0,
+          "validation_freq_std": 0.2684414777386315,
+          "psi_train_vs_validation": 0.0013393854470784945
+        },
+        "10": {
+          "unseen_category_value": 3.3750717202740556e-05,
+          "train_freq_std": 0.2572203245022889,
+          "train_freq_iqr": 0.0,
+          "validation_freq_std": 0.26797941302619865,
+          "psi_train_vs_validation": 0.0013393854470784945
+        }
+      },
+      "drift_inspection": {
+        "alpha_used_for_this_block": 1.0,
+        "ks_statistic": 0.010610627561215155,
+        "ks_p_value": 4.708788255739411e-10,
+        "psi": 0.0013393854470784945,
+        "note": "This is P(X) drift on the ENGINEERED FEATURE, evaluated for informational purposes only. It is not evidence of concept drift (P(Y|X)) and must not be used to select alpha."
+      },
+      "classification": "useful"
+    },
+    "card5": {
+      "field": "card5",
+      "cardinality": {
+        "distinct_values_train": 108,
+        "train_rows": 295270,
+        "singleton_category_count": 19,
+        "singleton_category_proportion_of_K": 0.17592592592592593,
+        "rare_category_count": 43,
+        "rare_category_proportion_of_K": 0.39814814814814814,
+        "count_distribution_percentiles": {
+          "1": 1.0,
+          "5": 1.0,
+          "25": 2.0,
+          "50": 20.0,
+          "75": 166.25,
+          "95": 9698.899999999989,
+          "99": 38381.6899999999
+        },
+        "count_min": 1,
+        "count_max": 150387
+      },
+      "unseen_category_stats": {
+        "distinct_validation_values": 71,
+        "distinct_unseen_in_train": 4,
+        "validation_rows_total": 147635,
+        "validation_rows_with_unseen_value": 9,
+        "validation_row_unseen_rate": 6.096115419785281e-05
+      },
+      "alpha_sensitivity": {
+        "0": {
+          "unseen_category_value": 0.0,
+          "train_freq_std": 0.2229421828199668,
+          "train_freq_iqr": 0.45817726148948423,
+          "validation_freq_std": 0.22173015253057143,
+          "psi_train_vs_validation": 0.019567196371270135
+        },
+        "0.5": {
+          "unseen_category_value": 1.6930557624845932e-06,
+          "train_freq_std": 0.22290141783685574,
+          "train_freq_iqr": 0.4580934837669814,
+          "validation_freq_std": 0.22168960916722588,
+          "psi_train_vs_validation": 0.019567196371270135
+        },
+        "1": {
+          "unseen_category_value": 3.38549248759217e-06,
+          "train_freq_std": 0.22286066775877553,
+          "train_freq_iqr": 0.45800973667639433,
+          "validation_freq_std": 0.2216490806278796,
+          "psi_train_vs_validation": 0.019567196371270135
+        },
+        "5": {
+          "unseen_category_value": 1.6902741624691524e-05,
+          "train_freq_std": 0.22253520273571412,
+          "train_freq_iqr": 0.4573408606876036,
+          "validation_freq_std": 0.22132538500287963,
+          "psi_train_vs_validation": 0.019567196371270135
+        },
+        "10": {
+          "unseen_category_value": 3.3743883921039314e-05,
+          "train_freq_std": 0.2221297058250433,
+          "train_freq_iqr": 0.45650750801417245,
+          "validation_freq_std": 0.2209220925854625,
+          "psi_train_vs_validation": 0.019567196371270135
+        }
+      },
+      "drift_inspection": {
+        "alpha_used_for_this_block": 1.0,
+        "ks_statistic": 0.026392793036881496,
+        "ks_p_value": 5.424018860715126e-60,
+        "psi": 0.019567196371270135,
+        "note": "This is P(X) drift on the ENGINEERED FEATURE, evaluated for informational purposes only. It is not evidence of concept drift (P(Y|X)) and must not be used to select alpha."
+      },
+      "classification": "useful"
+    },
+    "addr1": {
+      "field": "addr1",
+      "cardinality": {
+        "distinct_values_train": 299,
+        "train_rows": 295270,
+        "singleton_category_count": 117,
+        "singleton_category_proportion_of_K": 0.391304347826087,
+        "rare_category_count": 186,
+        "rare_category_proportion_of_K": 0.6220735785953178,
+        "count_distribution_percentiles": {
+          "1": 1.0,
+          "5": 1.0,
+          "25": 1.0,
+          "50": 3.0,
+          "75": 26.0,
+          "95": 5041.299999999936,
+          "99": 20911.059999999998
+        },
+        "count_min": 1,
+        "count_max": 32799
+      },
+      "unseen_category_stats": {
+        "distinct_validation_values": 140,
+        "distinct_unseen_in_train": 23,
+        "validation_rows_total": 147635,
+        "validation_rows_with_unseen_value": 495,
+        "validation_row_unseen_rate": 0.003352863480881905
+      },
+      "alpha_sensitivity": {
+        "0": {
+          "unseen_category_value": 0.0,
+          "train_freq_std": 0.03410448706915362,
+          "train_freq_iqr": 0.05646357571036678,
+          "validation_freq_std": 0.03436364926965652,
+          "psi_train_vs_validation": 0.001538882009293749
+        },
+        "0.5": {
+          "unseen_category_value": 1.6925084498484358e-06,
+          "train_freq_std": 0.03408722815152348,
+          "train_freq_iqr": 0.05643500175174624,
+          "validation_freq_std": 0.03434625920039632,
+          "psi_train_vs_validation": 0.001538882009293749
+        },
+        "1": {
+          "unseen_category_value": 3.383304744408243e-06,
+          "train_freq_std": 0.03406998669315453,
+          "train_freq_iqr": 0.05640645669877423,
+          "validation_freq_std": 0.03432888672307137,
+          "psi_train_vs_validation": 0.001538882009293749
+        },
+        "5": {
+          "unseen_category_value": 1.684834801947669e-05,
+          "train_freq_std": 0.03393268039327075,
+          "train_freq_iqr": 0.056179131636143076,
+          "validation_freq_std": 0.03419053702374432,
+          "psi_train_vs_validation": 0.001538882009293749
+        },
+        "10": {
+          "unseen_category_value": 3.352779454167505e-05,
+          "train_freq_std": 0.033762596046767894,
+          "train_freq_iqr": 0.055897539059880645,
+          "validation_freq_std": 0.034019160195304377,
+          "psi_train_vs_validation": 0.001538882009293749
+        }
+      },
+      "drift_inspection": {
+        "alpha_used_for_this_block": 1.0,
+        "ks_statistic": 0.010156805635520016,
+        "ks_p_value": 3.0115370733009177e-09,
+        "psi": 0.001538882009293749,
+        "note": "This is P(X) drift on the ENGINEERED FEATURE, evaluated for informational purposes only. It is not evidence of concept drift (P(Y|X)) and must not be used to select alpha."
+      },
+      "classification": "useful"
+    },
+    "addr2": {
+      "field": "addr2",
+      "cardinality": {
+        "distinct_values_train": 63,
+        "train_rows": 295270,
+        "singleton_category_count": 15,
+        "singleton_category_proportion_of_K": 0.23809523809523808,
+        "rare_category_count": 40,
+        "rare_category_proportion_of_K": 0.6349206349206349,
+        "count_distribution_percentiles": {
+          "1": 1.0,
+          "5": 1.0,
+          "25": 2.0,
+          "50": 3.0,
+          "75": 7.5,
+          "95": 392.1999999999995,
+          "99": 118943.10000000057
+        },
+        "count_min": 1,
+        "count_max": 259494
+      },
+      "unseen_category_stats": {
+        "distinct_validation_values": 28,
+        "distinct_unseen_in_train": 7,
+        "validation_rows_total": 147635,
+        "validation_rows_with_unseen_value": 12,
+        "validation_row_unseen_rate": 8.128153893047041e-05
+      },
+      "alpha_sensitivity": {
+        "0": {
+          "unseen_category_value": 0.0,
+          "train_freq_std": 0.2536095787805411,
+          "train_freq_iqr": 0.0,
+          "validation_freq_std": 0.2569336934072756,
+          "psi_train_vs_validation": 0.0030816187684771976
+        },
+        "0.5": {
+          "unseen_category_value": 1.6931847620144158e-06,
+          "train_freq_std": 0.2535825260844607,
+          "train_freq_iqr": 0.0,
+          "validation_freq_std": 0.2569062861257605,
+          "psi_train_vs_validation": 0.0030816187684771976
+        },
+        "1": {
+          "unseen_category_value": 3.386008336352524e-06,
+          "train_freq_std": 0.25355547915922155,
+          "train_freq_iqr": 0.0,
+          "validation_freq_std": 0.25687888469072634,
+          "psi_train_vs_validation": 0.0030816187684771976
+        },
+        "5": {
+          "unseen_category_value": 1.6915608031530693e-05,
+          "train_freq_std": 0.25333931128619636,
+          "train_freq_iqr": 0.0,
+          "validation_freq_std": 0.25665988345946605,
+          "psi_train_vs_validation": 0.0030816187684771976
+        },
+        "10": {
+          "unseen_category_value": 3.3795201081446433e-05,
+          "train_freq_std": 0.25306961921774374,
+          "train_freq_iqr": 0.0,
+          "validation_freq_std": 0.2563866564797779,
+          "psi_train_vs_validation": 0.0030816187684771976
+        }
+      },
+      "drift_inspection": {
+        "alpha_used_for_this_block": 1.0,
+        "ks_statistic": 0.0054661834930741365,
+        "ks_p_value": 0.005560227441274439,
+        "psi": 0.0030816187684771976,
+        "note": "This is P(X) drift on the ENGINEERED FEATURE, evaluated for informational purposes only. It is not evidence of concept drift (P(Y|X)) and must not be used to select alpha."
+      },
+      "classification": "useful"
+    }
+  },
+  "model_usefulness": {
+    "model": "LogisticRegression(class_weight='balanced'), 6 frequency features only, no tuning",
+    "validation_pr_auc": 0.09575089265550772,
+    "naive_baseline_pr_auc_positive_rate": 0.03839875368306973,
+    "lift_over_naive_baseline": 2.4935937620737136
+  }
+}
