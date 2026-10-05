@@ -1,0 +1,116 @@
+{
+  "generated_at_utc": "2026-10-03T10:48:12.497832+00:00",
+  "script": "entity_key_feasibility_stratified_report.py",
+  "purpose": "Evidence-gathering only. Reports observed entity-key cardinality and collision-risk metrics, stratified by entity_key_has_missing_component. Makes no recommendation about the locked composite key or the locked null-placeholder values.",
+  "input_csv_path": "D:\\fraud-detection-platform\\data\\raw\\ieee-cis\\train_transaction.csv",
+  "input_csv_sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+  "scope": "TRAIN only -- VALIDATION and FINAL HOLDOUT were not loaded.",
+  "train_dt_range_configured": [
+    86400,
+    7306520
+  ],
+  "train_dt_range_observed": [
+    86400,
+    7306520
+  ],
+  "train_rows_expected_per_contract": 295270,
+  "train_rows_observed": 295270,
+  "entity_key_fields": [
+    "card1",
+    "card2",
+    "card3",
+    "card5",
+    "addr1"
+  ],
+  "entity_key_null_placeholders": {
+    "card2": -1,
+    "card3": -2,
+    "card5": -3,
+    "addr1": -4
+  },
+  "cohorts": {
+    "entity_key_has_missing_component_false": {
+      "total_transactions": 256906,
+      "unique_composite_entities": 28988,
+      "transactions_per_entity_max": 2924,
+      "transactions_per_entity_p99": 118.26000000000204,
+      "transactions_per_entity_median": 2.0,
+      "transactions_per_entity_mean": 8.862494825445012,
+      "singleton_entity_count": 12509,
+      "singleton_entity_rate": 0.431523388988547,
+      "entities_with_2_plus": 16479,
+      "entities_with_10_plus": 4375,
+      "entities_with_100_plus": 346,
+      "entities_with_500_plus": 36,
+      "entities_with_1000_plus": 11,
+      "entities_with_5000_plus": 0
+    },
+    "entity_key_has_missing_component_true": {
+      "total_transactions": 38364,
+      "unique_composite_entities": 2693,
+      "transactions_per_entity_max": 5009,
+      "transactions_per_entity_p99": 181.59999999999854,
+      "transactions_per_entity_median": 2.0,
+      "transactions_per_entity_mean": 14.245822502784998,
+      "singleton_entity_count": 1171,
+      "singleton_entity_rate": 0.434831043445971,
+      "entities_with_2_plus": 1522,
+      "entities_with_10_plus": 392,
+      "entities_with_100_plus": 50,
+      "entities_with_500_plus": 11,
+      "entities_with_1000_plus": 5,
+      "entities_with_5000_plus": 1
+    }
+  },
+  "overall": {
+    "total_transactions": 295270,
+    "unique_composite_entities": 31681,
+    "transactions_per_entity_max": 5009,
+    "transactions_per_entity_p99": 121.20000000000073,
+    "transactions_per_entity_median": 2.0,
+    "transactions_per_entity_mean": 9.320097219153435,
+    "singleton_entity_count": 13680,
+    "singleton_entity_rate": 0.4318045516240018,
+    "entities_with_2_plus": 18001,
+    "entities_with_10_plus": 4767,
+    "entities_with_100_plus": 396,
+    "entities_with_500_plus": 47,
+    "entities_with_1000_plus": 16,
+    "entities_with_5000_plus": 1
+  },
+  "max_entity": {
+    "overall": [
+      {
+        "card1": 15885,
+        "card2": 545,
+        "card3": 185,
+        "card5": 138,
+        "addr1": -4,
+        "transaction_count": 5009,
+        "entity_key_has_missing_component": true
+      }
+    ],
+    "entity_key_has_missing_component_false": [
+      {
+        "card1": 17188,
+        "card2": 321,
+        "card3": 150,
+        "card5": 226,
+        "addr1": 299,
+        "transaction_count": 2924,
+        "entity_key_has_missing_component": false
+      }
+    ],
+    "entity_key_has_missing_component_true": [
+      {
+        "card1": 15885,
+        "card2": 545,
+        "card3": 185,
+        "card5": 138,
+        "addr1": -4,
+        "transaction_count": 5009,
+        "entity_key_has_missing_component": true
+      }
+    ]
+  }
+}
