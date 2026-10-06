@@ -37,3 +37,19 @@ FetchContent_Declare(
 set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
 FetchContent_MakeAvailable(nlohmann_json)
 unset(CMAKE_POLICY_VERSION_MINIMUM)
+
+# Google Benchmark, pinned to v1.8.3. Needed only by the micro-benchmarks in benchmarks/.
+# Its own tests, install rules and -Werror are switched off, so the library adds nothing to
+# CTest, installs nothing, and a newer compiler's extra warnings cannot break this build.
+FetchContent_Declare(
+  benchmark
+  URL      https://github.com/google/benchmark/archive/refs/tags/v1.8.3.tar.gz
+  URL_HASH SHA256=6bc180a57d23d4d9515519f92b0c83d61b05b5bab188961f36ac7b06b0d9e9ce
+)
+
+set(BENCHMARK_ENABLE_TESTING     OFF CACHE BOOL "" FORCE)
+set(BENCHMARK_ENABLE_GTEST_TESTS OFF CACHE BOOL "" FORCE)
+set(BENCHMARK_ENABLE_INSTALL     OFF CACHE BOOL "" FORCE)
+set(BENCHMARK_ENABLE_WERROR      OFF CACHE BOOL "" FORCE)
+
+FetchContent_MakeAvailable(benchmark)
