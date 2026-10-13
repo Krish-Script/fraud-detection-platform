@@ -50,6 +50,7 @@
 #include "feature_engine/features/frequency_encoding.hpp"
 #include "feature_engine/reference_data/frequency_table_provider.hpp"
 #include "feature_engine/vector/feature_vector.hpp"
+#include "feature_engine/pipeline/feature_pipeline.hpp"
 
 #ifndef PARITY_GOLDEN_VECTORS_PATH
 #error "PARITY_GOLDEN_VECTORS_PATH must be defined by the build (see tests/CMakeLists.txt)"
@@ -387,76 +388,6 @@ TxnInput parseInput(const json& in, const std::string& what) {
 }
 
 // ---------------------------------------------------------------------------------------
-// Composition of the existing C++ components. No feature logic lives here.
-// ---------------------------------------------------------------------------------------
-class Engine {
-public:
-    explicit Engine(const rd::FrequencyTableProvider& table)
-        : table_(table),
-          count_1h_(kWindow1hSeconds),
-          count_24h_(kWindow24hSeconds),
-          freq_card1_(rd::FrequencyField::kCard1),
-          freq_card2_(rd::FrequencyField::kCard2),
-          freq_card3_(rd::FrequencyField::kCard3),
-          freq_card5_(rd::FrequencyField::kCard5),
-          freq_addr1_(rd::FrequencyField::kAddr1),
-          freq_addr2_(rd::FrequencyField::kAddr2) {}
-
-    // Phase 1: READ ONLY. const => the compiler guarantees the stores are not mutated, so the
-    // current transaction is invisible to its own features (strict point-in-time).
-    vec::FeatureVector compute(const TxnInput& in) const {
-        const ent::ProxyEntityKeyResult kr = ent::buildProxyEntityKey(in.card1, in.card2, in.card3, in.card5, in.addr1);
-
-        vec::FeatureVector v;
-        v.transaction_id = in.id;
-        v.transaction_dt = in.dt;
-        v.entity_key_has_missing_component = kr.has_missing_component;
-        v.txn_count_1h = count_1h_.compute(history_, kr.key, in.dt);
-        v.txn_count_24h = count_24h_.compute(history_, kr.key, in.dt);
-
-        const beh::TimeSinceEntityLastTxnFeature::Result since = time_since_.compute(history_, kr.key, in.dt);
-        v.entity_has_prior_txn = since.entity_has_prior_txn;
-        v.time_since_entity_last_txn_seconds = since.time_since_entity_last_txn_seconds;
-
-        v.frequency_table_version = table_.frequencyTableVersion();
-        v.freq_card1 = freq_card1_.compute(table_, std::optional<std::int32_t>{in.card1});
-        v.freq_card2 = freq_card2_.compute(table_, in.card2);
-        v.freq_card3 = freq_card3_.compute(table_, in.card3);
-        v.freq_card5 = freq_card5_.compute(table_, in.card5);
-        v.freq_addr1 = freq_addr1_.compute(table_, in.addr1);
-        v.freq_addr2 = freq_addr2_.compute(table_, in.addr2);
-
-        const beh::AmountZscoreResult z =
-            beh::computeAmountZscoreVsEntityHistory(amounts_, kr.key, in.dt, in.amount);
-        v.amount_zscore_vs_entity_history = z.zscore;
-        v.entity_amount_history_sufficient = z.history_sufficient;
-        return v;
-    }
-
-    // Phase 2: WRITE, exactly once per transaction, into both stores, only after compute().
-    void record(const TxnInput& in) {
-        const ent::ProxyEntityKey key =
-            ent::buildProxyEntityKey(in.card1, in.card2, in.card3, in.card5, in.addr1).key;
-        history_.recordTransaction(key, in.dt);
-        amounts_.recordTransaction(key, in.dt, in.amount);
-    }
-
-private:
-    const rd::FrequencyTableProvider& table_;
-    ent::EntityHistoryManager history_;
-    ent::EntityAmountHistory amounts_;
-    beh::TxnCountRecentWindowFeature count_1h_;
-    beh::TxnCountRecentWindowFeature count_24h_;
-    beh::TimeSinceEntityLastTxnFeature time_since_;
-    feat::FrequencyEncodingFeature freq_card1_;
-    feat::FrequencyEncodingFeature freq_card2_;
-    feat::FrequencyEncodingFeature freq_card3_;
-    feat::FrequencyEncodingFeature freq_card5_;
-    feat::FrequencyEncodingFeature freq_addr1_;
-    feat::FrequencyEncodingFeature freq_addr2_;
-};
-
-// ---------------------------------------------------------------------------------------
 // Comparison and diagnostics
 // ---------------------------------------------------------------------------------------
 using Value = std::variant<std::int64_t, bool, std::string, double>;
@@ -602,7 +533,7 @@ void runScenario(const json& scenario, const std::map<std::string, rd::Frequency
     const std::string name = scenario.at("name").get<std::string>();
     const std::string table_id = scenario.at("frequency_table_id").get<std::string>();
 
-    Engine engine(tables.at(table_id));  // fresh, empty history stores for every scenario
+    feature_engine::pipeline::FeaturePipeline pipeline(tables.at(table_id));
     std::size_t processed_here = 0;
     std::size_t seq = 0;
     std::int64_t previous_dt = std::numeric_limits<std::int64_t>::min();
@@ -622,9 +553,22 @@ void runScenario(const json& scenario, const std::map<std::string, rd::Frequency
             }
             previous_dt = in.dt;
 
-            const vec::FeatureVector actual = engine.compute(in);  // 1. read-only
+            feature_engine::pipeline::RawTransaction txn{
+                in.id,
+                in.dt,
+                in.amount,
+                in.card1,
+                in.card2,
+                in.card3,
+                in.card5,
+                in.addr1,
+                in.addr2
+            };
+
+            const feature_engine::vector::FeatureVector actual =
+                pipeline.process(txn);
+
             compareVectors(ctx, entry.at("expected"), kinds, toFieldMap(actual), rep);
-            engine.record(in);  // 2. record exactly once, after all reads
             ++rep.transactions_processed;
             ++processed_here;
         } catch (const std::exception& ex) {

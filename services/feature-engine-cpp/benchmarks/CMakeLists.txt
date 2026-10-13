@@ -17,3 +17,12 @@ target_link_libraries(bench_amount_zscore PRIVATE
 # Recorded in the benchmark's output context so results are traceable to a build configuration.
 target_compile_definitions(bench_amount_zscore PRIVATE
   BENCH_BUILD_CONFIG="$<CONFIG>")
+
+add_executable(bench_feature_pipeline bench_feature_pipeline.cpp)
+target_link_libraries(bench_feature_pipeline PRIVATE
+  feature_engine
+  benchmark::benchmark
+  Threads::Threads)
+
+target_compile_definitions(bench_feature_pipeline PRIVATE
+  BENCH_BUILD_CONFIG="$<CONFIG>")

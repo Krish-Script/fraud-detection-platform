@@ -25,6 +25,9 @@ add_feature_engine_test(test_amount_zscore_vs_entity_history
 add_feature_engine_test(test_frequency_encoding
   unit/test_frequency_encoding.cpp)
 
+add_feature_engine_test(test_feature_pipeline
+  unit/pipeline/test_feature_pipeline.cpp)
+
 # Python <-> C++ parity test.
 add_feature_engine_test(test_python_cpp_parity
   parity/test_python_cpp_parity.cpp)

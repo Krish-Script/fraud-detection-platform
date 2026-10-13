@@ -15,6 +15,7 @@ add_library(feature_engine STATIC
   src/features/behavioral/time_since_entity_last_txn.cpp
   src/reference_data/frequency_table_provider.cpp
   src/features/frequency_encoding.cpp
+  src/pipeline/feature_pipeline.cpp
 )
 
 target_include_directories(feature_engine PUBLIC
