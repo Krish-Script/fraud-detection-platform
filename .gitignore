@@ -5,6 +5,11 @@ data/raw/
 
 # Build
 build/
+build-profile/
+build-gprof/
+build-coverage/
+profiling-pdb/
+vtune-project/
 cmake-build-*/
 out/
 
@@ -20,3 +25,7 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+services/feature-engine-cpp/bench_feature_pipeline_run1.json
+
+gmon.out

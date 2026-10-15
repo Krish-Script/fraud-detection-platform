@@ -26,3 +26,12 @@ target_link_libraries(bench_feature_pipeline PRIVATE
 
 target_compile_definitions(bench_feature_pipeline PRIVATE
   BENCH_BUILD_CONFIG="$<CONFIG>")
+
+add_executable(bench_feature_components bench_feature_components.cpp)
+target_link_libraries(bench_feature_components PRIVATE
+  feature_engine
+  benchmark::benchmark
+  Threads::Threads)
+
+target_compile_definitions(bench_feature_components PRIVATE
+  BENCH_BUILD_CONFIG="$<CONFIG>")
