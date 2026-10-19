@@ -1,0 +1,21 @@
+Benchmark: BM_FeaturePipeline_Process_SteadyState
+Build directory: build-profile
+Build type: Release
+Compiler: GCC 16.2.0
+Flags: -O3 -DNDEBUG -g -gdwarf-4 -fno-omit-frame-pointer
+History size: 500
+Entities: 10
+Warm-up transactions: 20000
+Repetitions: 15
+Median CPU time (ns): 1650.390551
+Mean CPU time (ns): 1652.808706
+CPU-time standard deviation (ns): 25.755
+CPU-time coefficient of variation (%): 1.5583
+Median wall time (ns): 1646.456543
+Wall-time coefficient of variation (%): 1.6838
+Executable SHA-256: 65a84ee08c6f13f6ac4ff0eedf8d1ca988d0703da9a3960ca0dabd04ac392339
+
+Policy:
+- Do not overwrite this baseline during profiling.
+- Do not modify production source for isolated component measurements.
+- Keep future benchmark results in separate files.

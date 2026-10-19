@@ -8,6 +8,8 @@ build/
 build-profile/
 build-gprof/
 build-coverage/
+build-exp/
+build-exp-bench/
 profiling-pdb/
 vtune-project/
 cmake-build-*/
@@ -29,3 +31,16 @@ Thumbs.db
 services/feature-engine-cpp/bench_feature_pipeline_run1.json
 
 gmon.out
+
+# Experimental feature-engine build output
+feature-engine-cpp-zscore-exp/build*/
+feature-engine-cpp-zscore-exp/**/__pycache__/
+*.py[cod]
+
+# Local Z-score optimization benchmark workspaces
+/feature-engine-cpp-zscore-baseline/
+/feature-engine-cpp-zscore-exp/
+
+# Temporary source backups
+*.pre-zscore-opt
+*.pre-zscore-opt2

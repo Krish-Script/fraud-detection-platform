@@ -56,6 +56,30 @@ public:
     void recordTransaction(const ProxyEntityKey& key, std::int64_t transaction_dt,
                            double amount);
 
+    // Visits the most recent kHist strict priors in oldest-first order.
+    // The callback receives each amount by value; no temporary vector is created.
+    template <typename Visitor>
+    void forEachPriorAmount(const ProxyEntityKey& key,
+                            std::int64_t transaction_dt,
+                            Visitor&& visitor) const {
+        const auto it = history_.find(key);
+        if (it == history_.end()) {
+            return;
+        }
+
+        const std::deque<Entry>& entries = it->second.entries;
+        std::size_t end = entries.size();
+
+        while (end > 0 && entries[end - 1].dt >= transaction_dt) {
+            --end;
+        }
+
+        const std::size_t n = end < kHist ? end : kHist;
+        for (std::size_t i = end - n; i < end; ++i) {
+            visitor(entries[i].amount);
+        }
+    }
+
 private:
     struct Entry {
         std::int64_t dt;

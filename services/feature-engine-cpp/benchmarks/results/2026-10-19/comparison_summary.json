@@ -1,0 +1,81 @@
+{
+  "date": "2026-10-19",
+  "description": "Original versus optimized C++ feature-engine benchmarks",
+  "compiler": "GCC 16.2.0 (MSYS2 UCRT64)",
+  "build_type": "Release",
+  "k_hist": 500,
+  "method": {
+    "components_repetitions": 10,
+    "pipeline_repetitions": 15,
+    "minimum_time_per_repetition": "2s",
+    "comparison_metric": "median CPU time"
+  },
+  "source_reports": [
+    "original_components.json",
+    "original_pipeline.json",
+    "optimized_components.json",
+    "optimized_pipeline.json"
+  ],
+  "benchmarks": {
+    "prior_amounts_500": {
+      "benchmark_name": "BM_AmountHistory_PriorAmounts/500_median",
+      "original": {
+        "cpu_time": 626.2206542015114,
+        "real_time": 627.5196306625028,
+        "time_unit": "ns"
+      },
+      "optimized": {
+        "cpu_time": 609.7411633014716,
+        "real_time": 609.3864484853394,
+        "time_unit": "ns"
+      },
+      "improvement_percent": 2.632,
+      "interpretation": "faster"
+    },
+    "zscore_arithmetic_only": {
+      "benchmark_name": "BM_AmountZscore_ArithmeticOnly_median",
+      "original": {
+        "cpu_time": 866.3503207304224,
+        "real_time": 865.2476300420651,
+        "time_unit": "ns"
+      },
+      "optimized": {
+        "cpu_time": 863.2114473654326,
+        "real_time": 864.9550577592336,
+        "time_unit": "ns"
+      },
+      "improvement_percent": 0.362,
+      "interpretation": "faster"
+    },
+    "zscore_end_to_end": {
+      "benchmark_name": "BM_AmountZscore_EndToEnd_median",
+      "original": {
+        "cpu_time": 1580.6360019450444,
+        "real_time": 1583.7943138488454,
+        "time_unit": "ns"
+      },
+      "optimized": {
+        "cpu_time": 1334.0542039092747,
+        "real_time": 1339.777415724459,
+        "time_unit": "ns"
+      },
+      "improvement_percent": 15.6,
+      "interpretation": "faster"
+    },
+    "pipeline_steady_state": {
+      "benchmark_name": "BM_FeaturePipeline_Process_SteadyState_median",
+      "original": {
+        "cpu_time": 1650.041668522135,
+        "real_time": 1648.9023684261813,
+        "time_unit": "ns"
+      },
+      "optimized": {
+        "cpu_time": 1583.0773372767255,
+        "real_time": 1587.111117941093,
+        "time_unit": "ns"
+      },
+      "improvement_percent": 4.058,
+      "interpretation": "faster"
+    }
+  }
+}

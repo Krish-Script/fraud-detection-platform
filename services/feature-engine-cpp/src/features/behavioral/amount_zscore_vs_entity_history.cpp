@@ -55,8 +55,50 @@ AmountZscoreResult computeAmountZscoreVsEntityHistory(const entity::EntityAmount
                                                       const entity::ProxyEntityKey& key,
                                                       std::int64_t transaction_dt,
                                                       double current_amount) {
-    return computeAmountZscoreFromPriors(history.priorAmounts(key, transaction_dt),
-                                         current_amount);
+    assert(std::isfinite(current_amount) && "current_amount must be finite");
+
+    std::size_t n = 0;
+    double min_v = 0.0;
+    double max_v = 0.0;
+
+    history.forEachPriorAmount(key, transaction_dt, [&](double x) {
+        assert(std::isfinite(x) && "prior amounts must be finite");
+        if (n == 0) {
+            min_v = x;
+            max_v = x;
+        } else {
+            if (x < min_v) min_v = x;
+            if (x > max_v) max_v = x;
+        }
+        ++n;
+    });
+
+    if (n < 2 || min_v == max_v) {
+        return AmountZscoreResult{};
+    }
+
+    const double count = static_cast<double>(n);
+    double total = 0.0;
+    history.forEachPriorAmount(key, transaction_dt, [&](double x) {
+        total += x;
+    });
+    const double mean = total / count;
+
+    double squared_dev = 0.0;
+    history.forEachPriorAmount(key, transaction_dt, [&](double x) {
+        const double d = x - mean;
+        squared_dev += d * d;
+    });
+    const double pop_std = std::sqrt(squared_dev / count);
+
+    if (!(pop_std > 0.0)) {
+        return AmountZscoreResult{};
+    }
+
+    AmountZscoreResult result;
+    result.zscore = (current_amount - mean) / pop_std;
+    result.history_sufficient = true;
+    return result;
 }
 
 }  // namespace feature_engine::features::behavioral
