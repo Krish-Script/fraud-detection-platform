@@ -44,3 +44,10 @@ feature-engine-cpp-zscore-exp/**/__pycache__/
 # Temporary source backups
 *.pre-zscore-opt
 *.pre-zscore-opt2
+
+# Local repository structure snapshot
+/folder_structure.txt
+/project_tree.txt
+
+# Generated Debug build output
+/services/feature-engine-cpp/build-debug/
