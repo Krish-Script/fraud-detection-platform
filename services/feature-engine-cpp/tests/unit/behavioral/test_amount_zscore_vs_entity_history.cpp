@@ -124,12 +124,45 @@ TEST(AmountZscoreVsEntityHistory, ZeroVarianceFallsBack) {
     expectFallback(computeAmountZscoreVsEntityHistory(history, key, 10, 1.0e9));  // extreme current
 }
 
+TEST(AmountZscoreVsEntityHistory, StandardDeviationUnderflowFallsBack) {
+    EntityAmountHistory history;
+    const ProxyEntityKey key = makeKey(1);
+
+    history.recordTransaction(key, 1, 1.0e-200);
+    history.recordTransaction(key, 2, 2.0e-200);
+
+    EXPECT_NE(history.priorAmounts(key, 3)[0], history.priorAmounts(key, 3)[1]);
+    expectFallback(computeAmountZscoreVsEntityHistory(history, key, 3, 3.0e-200));
+}
+
+
 // 5b. The exact min==max safeguard: 500 copies of 0.1 (sum/n is not guaranteed to equal 0.1
 //     bit-for-bit) must still be treated as zero variance, not produce a huge spurious z.
 TEST(AmountZscoreVsEntityHistory, ZeroVarianceDetectedExactlyNotViaComputedStd) {
     std::vector<double> priors(kAmountZscoreKHist, 0.1);
     expectFallback(computeAmountZscoreFromPriors(priors, 7.0));
 }
+
+
+TEST(AmountZscoreVsEntityHistory, OptimizedPathFallsBackFor500IdenticalPriors) {
+    EntityAmountHistory history;
+    const ProxyEntityKey key = makeKey(1);
+
+    for (int i = 1; i <= 500; ++i) {
+        history.recordTransaction(key, i, 0.1);
+    }
+
+    const AmountZscoreResult actual =
+        computeAmountZscoreVsEntityHistory(history, key, 501, 7.0);
+    const std::vector<double> priors = history.priorAmounts(key, 501);
+    const AmountZscoreResult expected = computeAmountZscoreFromPriors(priors, 7.0);
+
+    ASSERT_EQ(priors.size(), kAmountZscoreKHist);
+    EXPECT_EQ(actual.history_sufficient, expected.history_sufficient);
+    EXPECT_EQ(actual.zscore, expected.zscore);
+    expectFallback(actual);
+}
+
 
 // 6. More than K_HIST prior transactions: only K_HIST are retained / used.
 TEST(AmountZscoreVsEntityHistory, MoreThanKHistPriorsAreCapped) {
@@ -219,6 +252,42 @@ TEST(AmountZscoreVsEntityHistory, LongTieRunDoesNotEvictStrictPriors) {
     EXPECT_EQ(later.front(), 7777.0);
     EXPECT_EQ(later.back(), 7777.0);
 }
+
+TEST(AmountZscoreVsEntityHistory, OptimizedPathHandlesLongTieRun) {
+    EntityAmountHistory history;
+    const ProxyEntityKey key = makeKey(1);
+
+    for (int i = 1; i <= 500; ++i) {
+        history.recordTransaction(key, i, static_cast<double>(i));
+    }
+    for (int i = 0; i < 600; ++i) {
+        history.recordTransaction(key, 1000, 7777.0);
+    }
+
+    // Transactions at dt=1000 must not enter their own statistics.
+    const AmountZscoreResult at_tie =
+        computeAmountZscoreVsEntityHistory(history, key, 1000, 1000.0);
+    const std::vector<double> strict_priors = history.priorAmounts(key, 1000);
+    const AmountZscoreResult expected_at_tie =
+        computeAmountZscoreFromPriors(strict_priors, 1000.0);
+
+    EXPECT_EQ(at_tie.history_sufficient, expected_at_tie.history_sufficient);
+    EXPECT_EQ(at_tie.zscore, expected_at_tie.zscore);
+    EXPECT_TRUE(at_tie.history_sufficient);
+
+    // Once strictly later, the last 500 priors are all tied amounts (7777.0),
+    // so the zero-variance fallback must apply.
+    const AmountZscoreResult after_tie =
+        computeAmountZscoreVsEntityHistory(history, key, 1001, 1000.0);
+    const std::vector<double> later_priors = history.priorAmounts(key, 1001);
+    const AmountZscoreResult expected_after_tie =
+        computeAmountZscoreFromPriors(later_priors, 1000.0);
+
+    EXPECT_EQ(after_tie.history_sufficient, expected_after_tie.history_sufficient);
+    EXPECT_EQ(after_tie.zscore, expected_after_tie.zscore);
+    expectFallback(after_tie);
+}
+
 
 // 9. Multiple entities: another ProxyEntityKey's history is never included.
 TEST(AmountZscoreVsEntityHistory, EntitiesAreIsolated) {
