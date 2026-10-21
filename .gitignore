@@ -57,3 +57,5 @@ feature-engine-cpp-zscore-exp/**/__pycache__/
 
 # Detached worktree for optimized Z-score validation
 /feature-engine-cpp-zscore-optimized/
+# Keep local folder structure snapshot out of Git
+/folder_structure.txt
