@@ -1,8 +1,8 @@
 {
   "context": {
     "date": "2026-10-19T17:12:17+05:30",
-    "host_name": "KRISHNENDU",
-    "executable": "D:\\fraud-detection-platform\\services\\feature-engine-cpp\\build\\benchmarks\\bench_feature_components.exe",
+    "host_name": "[REDACTED]",
+    "executable": "[REDACTED]",
     "num_cpus": 12,
     "mhz_per_cpu": 2496,
     "caches": [
