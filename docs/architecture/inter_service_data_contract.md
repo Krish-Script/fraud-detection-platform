@@ -231,3 +231,329 @@ contract §D, `LOCKED (entity-key FEASIBLE)`).
 These block populating real values in the schemas above. They do not block
 approving the schemas' field names/shapes as a draft, but no implementation
 should proceed against fields still listed here.
+
+# Inter-Service Data Schema Contract — Draft 2
+
+**Status:** DRAFT 2 — the six architectural amendments listed in §0 are approved by
+the project owner. Wire field shapes are unchanged from Draft 1 (see §0.2). Items still
+open are listed in §4.1; no implementation may rely on an item listed there.
+
+**Depends on:** `docs/architecture/feature_contract.md` (revision 1.7), Stage 1 decision
+record (Option B, locked).
+
+**Scope:** the two Kafka-adjacent payloads that cross service boundaries:
+`transaction.events` (Java → C++) and `feature.vector` (C++ → Python), plus the
+transport semantics that apply to them (§5). This document does not define Mongo
+document schemas, REST API contracts, the Python → Java prediction path, or any payload
+used purely within a single service.
+
+---
+
+## 0. Draft 1 → Draft 2 change log
+
+### 0.1 Approved amendments
+
+1. **Topics.** `transaction.events` (Java → C++) and `feature.vector` (C++ → Python).
+   These are the only two topics in V1. (Earlier working names such as
+   `transaction.features` are withdrawn.)
+2. **Delivery.** At-least-once, with idempotent downstream handling keyed by
+   `transaction_id`. Offset-based output suppression may be added as an optimisation; it
+   does not by itself give exactly-once output. No Kafka transactions in V1. (§5.2)
+3. **Replay.** The C++ engine always replays `transaction.events` from offset 0 and never
+   resumes from a committed offset. One partition, `retention.ms=-1`. (§5.1)
+4. **Invalid and out-of-order messages.** Skipped, logged and counted; they must not mutate
+   feature-engine state. Within the single partition the deterministic ordering key is
+   `(transaction_dt, kafka_offset)`. Duplicate handling is defined separately from
+   ordering. (§5.3, §5.4)
+5. **Persistence.** The C++ MongoDB writer is dropped from V1. Java owns persistence.
+   (§5.5)
+6. **Pass-through and versions.** Pass-through fields live in the transport/codec layer,
+   not in `FeaturePipeline`. `feature_contract_version` is `"1.7"`, distinct from
+   `schema_version`. The frequency-table artifact format is JSON. JSON floating-point
+   values must round-trip exactly where the representation supports it. (§2, §5.6, §6)
+
+### 0.2 What did NOT change
+
+* `transaction.events` and `feature.vector` field names, types, required/nullable rules.
+  (`transaction_amt`, `card4`, `identity_info_present` and the version fields were
+  already in Draft 1's `feature.vector`; Draft 2 only records that the C++ `FeatureVector`
+  struct does not carry them and the codec supplies them — §5.6.)
+* `schema_version` stays `"1.0.0"` for both payloads: no Draft 1 implementation existed, so
+  there is no deployed shape to stay compatible with. It is bumped on the first wire-shape
+  change made after an implementation ships.
+* All feature definitions and parity guarantees (`feature_contract.md`).
+
+### 0.3 Corrections to Draft 1 text
+
+* `feature_contract_version` example value `"draft-1"` → `"1.7"`.
+* Reference `blocker2_identity_info_production_input.md` → `blocker2_identity_info_present.md`
+  (the file's actual name).
+* §4.1 was empty; it now lists the open items.
+
+---
+
+## 1. `transaction.events` Schema
+
+**Producer:** Java Gateway. **Consumer:** C++ Feature Engine.
+
+**Design principle applied:** this schema carries only (a) identifiers/ordering
+fields and (b) raw fields required by a feature the C++ engine is defined to
+compute. Per sign-off, it deliberately excludes every field whose only defined role is as an
+offline synthetic-drift carrier (`ProductCD`, `card6`/`card_type`) or whose
+role is undefined (most `V`/`C`/`D`/`M`/`id_` columns). The C++ engine has no
+route to see those fields through this topic.
+
+**Entity-key null handling (locked):** `card2`, `card3`, `card5`,
+and `addr1` are already present in this schema and already nullable — no new
+raw field is required to support the locked null-handling rule (feature
+contract §D, "Entity-key null-component handling"). `entity_key_has_missing_component`
+is *derived*, not carried through this event: the C++ engine computes it
+itself from these four fields, since C++ owns entity-key construction. It
+does not belong in `transaction.events` and must not be added here.
+
+```json
+{
+  "schema_version": "1.0.0",
+  "event_id": "c1a9e2f0-....-....-....-............",
+  "transaction_id": "3663549",
+  "transaction_dt": 7519002,
+  "event_published_at_utc": "2026-09-13T14:02:31.114Z",
+  "transaction_amt": 128.50,
+  "card1": 9633,
+  "card2": 452,
+  "card3": 150,
+  "card5": 226,
+  "addr1": 315,
+  "addr2": 87,
+  "card4": "visa",
+  "identity_metadata_present": false
+}
+```
+
+`identity_signal` from the earlier draft is removed — resolved and replaced
+by `identity_metadata_present` (see §3).
+
+---
+
+## 2. `feature.vector` Schema
+
+**Producer:** C++ Feature Engine. **Consumer:** Python Inference Service.
+
+**v1 payload (fields the engine can actually populate today):**
+
+```json
+{
+  "schema_version": "1.0.0",
+  "feature_contract_version": "1.7",
+  "frequency_table_version": "freq-table-1",
+  "transaction_id": "3663549",
+  "transaction_dt": 7519002,
+  "computed_at_utc": "2026-09-13T14:02:31.402Z",
+  "freq_card1": 0.014221,
+  "freq_card2": 0.002983,
+  "freq_card3": 0.041007,
+  "freq_card5": 0.006654,
+  "freq_addr1": 0.000912,
+  "freq_addr2": 0.088341,
+  "transaction_amt": 128.50,
+  "card4": "visa",
+  "identity_info_present": false,
+  "entity_key_has_missing_component": false,
+  "amount_zscore_vs_entity_history": 0.0,
+  "entity_amount_history_sufficient": false,
+  "txn_count_1h": 0,
+  "txn_count_24h": 3,
+  "entity_has_prior_txn": true,
+  "time_since_entity_last_txn_seconds": 4521
+}
+```
+
+The three version fields version three different things (see §6): `schema_version` the wire
+shape, `feature_contract_version` the feature *rules*, `frequency_table_version` the fitted
+frequency-table *artifact* — the specific `N`/`K`/`α`/`count(v)` values used to compute this
+vector's `freq_*` fields. A model version and its paired frequency-table version must always
+travel together (feature contract §C).
+
+All fields currently emitted in this v1 payload — including all six
+behavioral fields defined in feature contract §D
+(`entity_key_has_missing_component`, `amount_zscore_vs_entity_history`,
+`entity_amount_history_sufficient`, `txn_count_1h`, `txn_count_24h`,
+`entity_has_prior_txn`, `time_since_entity_last_txn_seconds`) — are defined
+and carry real computed values, not placeholder `null`s. The only nullable field is `card4`.
+
+**Fields explicitly NOT part of this schema, on purpose:**
+- `ProductCD` and `card6`/`card_type` — offline synthetic-drift carriers only; they remain excluded from the live inference path.
+- Any undefined `V`/`C`/`D`/`M`/`id_` fields whose role is not established in the feature contract.
+- Other fields not explicitly approved by the feature contract.
+
+`transaction_amt` and `card4` are explicitly included as locked raw pass-through fields.
+
+---
+
+## 3. Field-by-Field Semantic Definitions
+
+### `transaction.events`
+
+| Field | Type | Required | Nullable | Semantics |
+|---|---|---|---|---|
+| `schema_version` | string `MAJOR.MINOR.PATCH` | yes | no | Semantic version of this schema. Consumers must reject unknown major versions rather than guess-parse (§5.4, §6). |
+| `event_id` | string (UUID), non-empty | yes | no | Kafka-message-level identity, assigned by the gateway at publish time. Used for producer-side idempotency/tracing. **Not** the business transaction identifier. |
+| `transaction_id` | string, non-empty | yes | no | Maps to the source dataset's `TransactionID`; travels as a JSON **string**, never a number. The join key carried through the entire pipeline (feature vector, prediction, Mongo documents) and the idempotency key for downstream consumers (§5.2). |
+| `transaction_dt` | JSON integer (int64) | yes | no | Preserves the source dataset's `TransactionDT` semantics: an elapsed-seconds reference clock (**not** Unix epoch, **not** wall-clock time — confirm this exact meaning is preserved by whatever replay simulator emits it). This is the value that defines "T" for every point-in-time rule in the feature contract. All windowing/ordering logic in the C++ engine must key off this field, never off `event_published_at_utc` or Kafka's own timestamp. |
+| `event_published_at_utc` | string, ISO-8601 UTC `YYYY-MM-DDTHH:MM:SS[.f{1,9}]Z` | yes | no | Wall-clock time the gateway published the message. For latency measurement and operational logging only. Must never substitute for `transaction_dt` in any feature computation. |
+| `transaction_amt` | JSON number (finite) | yes | no | Raw transaction amount. Required input to `amount_zscore_vs_entity_history` (§D.1, locked). Integer or float literals are both accepted; `NaN`/`Infinity` are not representable in JSON and an overflowing literal such as `1e999` is rejected. |
+| `card1` | JSON integer (int32) | yes | no (per dataset characteristic) | Entity-key component 1 of 5. **[Likely, not yet confirmed against this project's own data profiling]** `card1` has no missing values in the source dataset. Until confirmed (§4.1), the codec treats a null `card1` as invalid and the event is skipped. |
+| `card2` | JSON integer (int32) | yes (key must be present) | **yes** | Entity-key component 2 of 5. Null handling is locked — feature contract §D: C++ substitutes a `card2`-specific placeholder when null (literal `-1`, Revision 1.7); the transaction is never dropped. |
+| `card3` | JSON integer (int32) | yes (key must be present) | **yes** | Entity-key component 3 of 5. Same rule, placeholder `-2`. |
+| `card5` | JSON integer (int32) | yes (key must be present) | **yes** | Entity-key component 4 of 5, and input to frequency encoding. Same rule, placeholder `-3`. |
+| `addr1` | JSON integer (int32) | yes (key must be present) | **yes** | Entity-key component 5 of 5, and input to frequency encoding. Same rule, placeholder `-4`. |
+| `addr2` | JSON integer (int32) | yes (key must be present) | **yes** | Input to frequency encoding only — **not** part of the entity key. |
+| `card4` | string | yes (key must be present) | **yes** | **Locked, Blocker #4.** Current-event raw field, carried unchanged for C++ to pass through into `feature.vector`; C++ performs no computation on it. Distinct from `card6`/`ProductCD`, which remain excluded. |
+| `identity_metadata_present` | boolean | yes | **no** | **Locked.** Whether identity/device telemetry was captured for this transaction's submission. Sourced by the replay simulator's `TransactionID` → `train_identity.csv` lookup — the same lookup that defines Stage 1's `has_identity_info`. Not derived by Java; Java carries it as given. See feature contract §B.3. Must be a JSON boolean (`0`/`1`/strings are rejected). |
+
+"Required, nullable" means the **key must be present**; an absent key is invalid and is
+not treated as null.
+
+### `feature.vector`
+
+| Field | Type | Required | Nullable | Semantics |
+|---|---|---|---|---|
+| `schema_version` | string | yes | no | Version of this payload schema, independent of `feature_contract_version`. `"1.0.0"`. |
+| `feature_contract_version` | string | yes | no | Ties this vector to the exact revision of `feature_contract.md` used to compute it (methodology item 11). `"1.7"` for this draft. Bumped whenever a feature definition in the contract changes, not just when the wire schema changes. |
+| `frequency_table_version` | string, non-empty | yes | no | **Locked**, feature contract §C. Versions the fitted frequency-table artifact independently of `feature_contract_version`. A model version and its paired table version must always be used together. |
+| `transaction_id` | string | yes | no | Join key back to `transaction.events`, forward to the prediction document, and the downstream idempotency key (§5.2). |
+| `transaction_dt` | integer (int64) | yes | no | Passed through unchanged from `transaction.events`. |
+| `computed_at_utc` | string, ISO-8601 UTC | yes | no | Wall-clock time the C++ engine finished computing this vector. Operational/latency use only. Supplied by the transport layer, never read from a clock inside the codec. |
+| `freq_card1`…`freq_addr2` | JSON float | yes | **no** — always a real value | **Locked**, feature contract §C. Smoothed-rate frequency encoding `(count(v)+α)/(N+α·K)`, fit on TRAIN (W0+W1) only, frozen. Unseen categories receive `α/(N+α·K)`. `α`'s value remains Draft. Always written as a float literal (`1.0`, not `1`). |
+| `identity_info_present` | boolean | yes | **no** | **Locked**, feature contract §B.3. Direct pass-through of `identity_metadata_present`; no computation by C++. Distinct from device/identity novelty (§D.4), which remains unresolved. |
+| `transaction_amt` | JSON float | yes | no | **Locked, Blocker #4.** Direct pass-through of `transaction_amt`; written as a float literal; exact double round-trip (§5.6). |
+| `card4` | string | yes | **yes** | **Locked, Blocker #4.** Direct pass-through of `card4`; `null` iff the source was `null` (never an empty-string default). How Python encodes a null category is Python-side. |
+| `entity_key_has_missing_component` | boolean | yes | **no** | **Locked**, feature contract §D. True if any of `card2`/`card3`/`card5`/`addr1` was null when the C++ engine built the composite entity key. Existence of this flag is not evidence that missingness correlates with fraud. |
+| `amount_zscore_vs_entity_history` | JSON float | yes | no | **Locked**, §D.1. `0.0` when `entity_amount_history_sufficient=false`. Historical population capped at `K_HIST` (Draft default 500). |
+| `entity_amount_history_sufficient` | boolean | yes | no | **Locked**, §D.1. `true` only if ≥2 eligible priors with nonzero amount variance. |
+| `txn_count_1h` | JSON integer | yes | no | **Locked**, §D.2. Strictly-prior same-entity transactions within 3600 s, inclusive. |
+| `txn_count_24h` | JSON integer | yes | no | **Locked**, §D.2. Same, 86400 s. |
+| `entity_has_prior_txn` | boolean | yes | no | **Locked**, §D.3. `false` iff no strictly-prior same-entity transaction exists. |
+| `time_since_entity_last_txn_seconds` | JSON integer | yes | no | **Locked**, §D.3. Gap to most recent strictly-prior same-entity transaction; `-1` reserved sentinel when `entity_has_prior_txn=false`. |
+
+No `feature.vector` double may be `NaN` or `±Infinity`: JSON cannot represent them and common
+libraries silently emit `null` instead, which would violate the non-nullable rows above. The
+encoder refuses (throws) rather than emit them.
+
+---
+
+## 4. Resolved / Remaining Decisions & Blockers
+
+### 4.0 Resolved
+
+1. ~~**Entity-key null handling.**~~ **RESOLVED — `blocker1_entity_key_null_handling.md`, approved.**
+   Per-field placeholder tokens, no transaction dropped, plus `entity_key_has_missing_component`
+   computed by C++. Literal placeholders (`card2`→`-1`, `card3`→`-2`, `card5`→`-3`, `addr1`→`-4`)
+   fixed by the Stage 2 domain-profiling experiment (feature contract Revision 1.7). Does **not**
+   establish that missingness correlates with fraud.
+
+2. ~~**`identity_info_present` production input.**~~ **RESOLVED — `blocker2_identity_info_present.md`, approved.**
+   `identity_metadata_present` passes through unchanged into `identity_info_present`; both required,
+   non-nullable booleans, from the same `TransactionID` → `train_identity.csv` lookup as Stage 1's
+   `has_identity_info`. Documented unverified assumption: that the identity/no-identity split reflects
+   a real capture distinction, not a release-packaging artifact. Device novelty (§D.4) untouched.
+
+3. ~~**Frequency-encoding value semantics.**~~ **RESOLVED — `blocker3_frequency_encoding_semantics.md`, approved.**
+   Smoothed-rate form, frozen table fit on TRAIN only, refit and re-versioned per model version;
+   `frequency_table_version` is a versioning axis independent of `feature_contract_version`.
+   `α`'s value remains Draft.
+
+4. ~~**Raw pass-through fields for the Python model.**~~ **RESOLVED — Blocker #4.**
+   C++ pass-through selected over database lookup and stream joining. `transaction_amt` and
+   `card4` are pass-through (current-event, intrinsic, no point-in-time risk). `ProductCD`/`card6`
+   remain excluded. Draft 2: the pass-through is implemented in the transport codec, not in
+   `FeaturePipeline` (§5.6).
+
+5. ~~**Entity-key feasibility and behavioral-feature design.**~~ **RESOLVED — `feature_contract.md` §D.**
+   `K_HIST` remains DRAFT (default 500); it does not affect the schema shape.
+
+### 4.1 Remaining (open)
+
+1. **`card1` non-null.** Still "[Likely]". Needs a one-time check against `train_transaction.csv`.
+   If any row has a null `card1`, either the contract changes (and the entity-key rule needs a
+   `card1` placeholder) or those rows are dropped upstream; the codec currently skips them.
+2. **Duplicate handling.** Defined separately from ordering (amendment 4) and **not yet
+   specified**. Hazard to resolve: `FeaturePipeline` rejects only `dt < last_dt`; a re-delivered
+   event with `dt == last_dt` is accepted and silently counted twice. The consumer must dedupe
+   by `transaction_id` *before* calling the pipeline, and the policy (and its memory bound) must
+   be written down.
+3. **Frequency-table JSON artifact schema.** Format approved as JSON; field layout, hashing and
+   how it binds to `frequency_table_version` are not yet defined.
+4. **Python → Java prediction path** (HTTP vs. topic, idempotency on Java's side) — outside this
+   document, not yet defined.
+5. **`event_id` format.** Contract says UUID; the Draft 1 example is elided. The codec currently
+   requires only a non-empty string.
+6. **README (methodology lock 6).** Must acknowledge that production would need partition-aware
+   ordering, event-time processing, watermarks, late-arrival handling and recomputed window
+   features. Not yet written.
+
+---
+
+## 5. Transport semantics (V1)
+
+### 5.1 Topology and replay
+* Topics: `transaction.events`, `feature.vector`. One partition each; `retention.ms=-1` on
+  `transaction.events`.
+* The C++ engine holds all history in memory. It therefore **always starts from offset 0** and
+  never resumes from a committed offset; a restart rebuilds state by replaying the whole log.
+  Resuming mid-log would silently compute features from empty history (training-serving skew).
+* Operational consequences: restart time grows with log length; the log must never be truncated
+  or compacted while a run is in progress; output produced during replay is re-emitted
+  (hence §5.2).
+
+### 5.2 Delivery
+* At-least-once. Every consumer of `feature.vector` (and Java's persistence of predictions) must
+  be idempotent by `transaction_id`.
+* Offset-based suppression of already-emitted outputs is optional and an optimisation only. It
+  is not an exactly-once guarantee, and Kafka transactions are not used in V1.
+
+### 5.3 Ordering
+* The simulator emits events in `transaction_dt` order on a single partition. Within that
+  partition the deterministic processing key is `(transaction_dt, kafka_offset)`.
+* The engine requires non-decreasing `transaction_dt`. Equal `transaction_dt` values are
+  processed in offset order and, by the strict `prior_dt < transaction_dt` rule, never see each
+  other.
+* An event whose `transaction_dt` is lower than the last accepted one is **out of order**: it is
+  skipped, logged and counted, and does not change engine state.
+* This is a deliberate scope boundary, not a claim that Kafka orders events globally (lock 6).
+
+### 5.4 Invalid and skipped messages
+* A message that fails decoding (malformed JSON, missing/null/wrongly-typed field, out-of-range
+  value, unsupported schema major, bad timestamp, empty id), or is out of order, is **skipped,
+  logged with its reason, and counted**; it never reaches `FeaturePipeline`, so engine state is
+  not mutated.
+* Consequence to keep visible: a skipped *valid-looking* transaction is permanently absent from
+  its entity's history, so later features for that entity will differ from the offline
+  (training) computation. Runs used for evaluation or demos should report the skip counters and
+  expect them to be zero.
+
+### 5.5 Persistence
+* Java owns all MongoDB persistence (transactions, predictions, feature vectors alongside
+  predictions). The C++ engine does not write to MongoDB; the `mongo_writer` stub is out of V1.
+
+### 5.6 Codec responsibilities
+* JSON (de)serialisation, wire validation and wire-only metadata
+  (`schema_version`, `feature_contract_version`, `event_id`, timestamps) and the pass-through
+  fields (`transaction_amt`, `card4`, `identity_info_present`) belong to the transport codec
+  (`feature_engine::transport`), outside `FeaturePipeline`. `FeatureVector` is unchanged.
+* The codec never defaults, coerces or truncates. Unknown extra fields are ignored and not
+  forwarded. Known limitation: a duplicated JSON key resolves to its last occurrence.
+* JSON doubles are written so that parsing the text yields the identical IEEE-754 double.
+  Evidence is the codec's test suite (edge values + 100,000 random finite bit patterns × 8
+  fields); it is a tested property, not a proof.
+
+## 6. Versioning rules
+
+| Field | Versions | Bump when |
+|---|---|---|
+| `schema_version` (`MAJOR.MINOR.PATCH`) | the wire shape of `transaction.events` / `feature.vector` | MAJOR: incompatible shape change (consumers reject unknown majors). MINOR: additive field. PATCH: clarification only. |
+| `feature_contract_version` (`"1.7"`) | the revision of `feature_contract.md` the feature code implements | any change to a feature definition, window, null rule, or the parity-locked computation; equals the contract's revision number |
+| `frequency_table_version` | the fitted frequency-table artifact | every refit; always paired with a model version |
+
+The three move independently. Every metric or experiment record (methodology lock 11) must cite
+all three.

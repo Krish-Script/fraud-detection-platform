@@ -9,7 +9,9 @@ build-profile/
 build-gprof/
 build-coverage/
 build-exp/
+build-release/
 build-exp-bench/
+build-debug-ninja/
 profiling-pdb/
 vtune-project/
 cmake-build-*/

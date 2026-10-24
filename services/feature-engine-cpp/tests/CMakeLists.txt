@@ -28,6 +28,9 @@ add_feature_engine_test(test_frequency_encoding
 add_feature_engine_test(test_feature_pipeline
   unit/pipeline/test_feature_pipeline.cpp)
 
+add_feature_engine_test(test_feature_codec
+  unit/transport/test_feature_codec.cpp)
+
 # Python <-> C++ parity test.
 add_feature_engine_test(test_python_cpp_parity
   parity/test_python_cpp_parity.cpp)
@@ -37,3 +40,6 @@ target_link_libraries(test_python_cpp_parity
 
 target_compile_definitions(test_python_cpp_parity PRIVATE
   PARITY_GOLDEN_VECTORS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/parity/golden_vectors.json")
+
+target_link_libraries(test_feature_codec
+  PRIVATE nlohmann_json::nlohmann_json)

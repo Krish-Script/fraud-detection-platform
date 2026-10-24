@@ -16,13 +16,18 @@ add_library(feature_engine STATIC
   src/reference_data/frequency_table_provider.cpp
   src/features/frequency_encoding.cpp
   src/pipeline/feature_pipeline.cpp
+  src/transport/feature_codec.cpp
 )
+
+include(cmake/Dependencies.cmake)
 
 target_include_directories(feature_engine PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-include(cmake/Dependencies.cmake)
+# PRIVATE: no public header includes <nlohmann/json.hpp>.
+target_link_libraries(feature_engine PRIVATE nlohmann_json::nlohmann_json)
+
 
 enable_testing()
 add_subdirectory(tests)
