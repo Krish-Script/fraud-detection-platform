@@ -482,7 +482,7 @@ TEST(FeatureCodecEncode, FieldValuesMatchVectorAndPassThrough) {
     const json out = json::parse(tr::encodeFeatureVector(v, src, "2026-09-13T14:02:31.402Z"));
 
     EXPECT_EQ(out["schema_version"], "1.0.0");
-    EXPECT_EQ(out["feature_contract_version"], "1.7");
+    EXPECT_EQ(out["feature_contract_version"], "1.8");
     EXPECT_EQ(out["frequency_table_version"], "freq-table-1");
     EXPECT_EQ(out["transaction_id"], "3663549");
     EXPECT_EQ(out["transaction_dt"], 7519002);
@@ -766,7 +766,7 @@ TEST(FeatureCodecEndToEnd, DecodedEventsDriveTheUnchangedPipelineAndSerialiseExa
 
     // Versions.
     EXPECT_EQ(o1["frequency_table_version"], "test-freq-v1");
-    EXPECT_EQ(o1["feature_contract_version"], "1.7");
+    EXPECT_EQ(o1["feature_contract_version"], "1.8");
 
     // The wire carries exactly what the pipeline computed, bit for bit.
     for (const auto& [out, vec] : {std::pair<const json*, const FeatureVector*>{&o1, &v1},

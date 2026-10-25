@@ -1,3 +1,4 @@
+# D:\fraud-detection-platform\services\feature-engine-cpp\CMakeLists.txt
 cmake_minimum_required(VERSION 3.14)
 
 project(feature_engine_cpp LANGUAGES CXX)
@@ -17,6 +18,9 @@ add_library(feature_engine STATIC
   src/features/frequency_encoding.cpp
   src/pipeline/feature_pipeline.cpp
   src/transport/feature_codec.cpp
+  src/transport/replay_processor.cpp
+  src/reference_data/frequency_table_json.cpp
+  src/reference_data/sha256.cpp
 )
 
 include(cmake/Dependencies.cmake)
@@ -32,3 +36,4 @@ target_link_libraries(feature_engine PRIVATE nlohmann_json::nlohmann_json)
 enable_testing()
 add_subdirectory(tests)
 add_subdirectory(benchmarks)
+include(cmake/KafkaService.cmake)

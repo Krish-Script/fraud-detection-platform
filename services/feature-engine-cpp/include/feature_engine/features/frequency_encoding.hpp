@@ -23,18 +23,21 @@ public:
     // value: the raw field value for this transaction, or std::nullopt if
     // the field was null.
     //
-    // For card2/card3/card5/addr1, a nullopt resolves to that field's
-    // locked null-placeholder (feature_contract.md §D, Revision 1.7)
-    // before lookup -- the same named constants entity::buildProxyEntityKey
-    // uses, not a re-declared copy of them. A caller that already holds a
-    // resolved entity::ProxyEntityKey may equivalently pass
-    // std::optional<std::int32_t>{key.card2} etc. directly; the result is
-    // identical either way, since a present value is looked up as-is.
+    // For card2/card3/card5/addr1/addr2, a nullopt resolves to that
+    // field's locked null-placeholder (feature_contract.md §D,
+    // Revision 1.8 for addr2; Revision 1.7 for the earlier fields)
+    // before lookup. For card2/card3/card5/addr1, these are the same
+    // named constants entity::buildProxyEntityKey uses. addr2 uses
+    // its contract-defined placeholder (-5).
     //
-    // card1 is required/non-null per the inter-service data contract and
-    // should never be passed as nullopt in practice; if it is, this
-    // behaves the same as addr2 (see next line), since no placeholder is
-    // locked for card1 either.
+    // A caller that already holds a resolved entity::ProxyEntityKey
+    // may equivalently pass its resolved values directly; the result
+    // is identical because a present value is looked up as-is.
+    //
+    // card1 is required/non-null per the inter-service data contract
+    // and should never be passed as nullopt in practice. If it is,
+    // it follows the unseen-value path because no placeholder is
+    // locked for card1.
     //
     // addr2 has no locked null-placeholder anywhere in the contract. A
     // nullopt here does not attempt any placeholder lookup -- it falls

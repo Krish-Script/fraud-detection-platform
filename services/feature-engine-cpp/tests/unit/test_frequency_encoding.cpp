@@ -16,7 +16,7 @@ using reference_data::FrequencyTableProvider;
 // card3: K=1, {150:1000}
 // card5: K=1, {226:1000}
 // addr1: K=2, {315:900, -4:100}            (-4 is the locked addr1 placeholder's own count)
-// addr2: K=1, {5:900}                      (no missing-cohort entry -- no placeholder is locked)
+// addr2: K=2, {5:900, -5:100} (-5 is the contract-defined missing placeholder)
 FrequencyTableProvider makeProvider() {
     return FrequencyTableProvider(
         /*frequency_table_version=*/"test-v1",
@@ -27,7 +27,7 @@ FrequencyTableProvider makeProvider() {
         /*card3=*/{1, {{150, 1000}}},
         /*card5=*/{1, {{226, 1000}}},
         /*addr1=*/{2, {{315, 900}, {-4, 100}}},
-        /*addr2=*/{1, {{5, 900}}});
+        /*addr2=*/{2, {{5, 900}, {-5, 100}}});
 }
 
 TEST(FrequencyEncodingFeatureTest, KnownValue_Card1) {
@@ -84,15 +84,12 @@ TEST(FrequencyEncodingFeatureTest, MissingAddr1_MapsToLockedPlaceholderAndRetrie
     EXPECT_DOUBLE_EQ(feature.compute(table, std::nullopt), 101.0 / 1002.0);
 }
 
-TEST(FrequencyEncodingFeatureTest, MissingAddr2_NoLockedPlaceholder_TreatedAsUnseen) {
+TEST(FrequencyEncodingFeatureTest, MissingAddr2_MapsToContractPlaceholderAndRetrievesItsRate) {
     auto table = makeProvider();
     FrequencyEncodingFeature feature(FrequencyField::kAddr2);
-    // No placeholder is locked for addr2 anywhere in the contract (see
-    // frequency_encoding.cpp). nullopt here must NOT be treated as
-    // observed count 900 (addr2's only populated value) -- it must fall
-    // through to the genuinely-unseen path.
-    // (0 + 1) / (1000 + 1*1) = 1 / 1001
-    EXPECT_DOUBLE_EQ(feature.compute(table, std::nullopt), 1.0 / 1001.0);
+    // nullopt -> contract-defined placeholder -5 -> count 100
+    // (100 + 1) / (1000 + 1*2) = 101 / 1002
+    EXPECT_DOUBLE_EQ(feature.compute(table, std::nullopt), 101.0 / 1002.0);
 }
 
 TEST(FrequencyEncodingFeatureTest, FieldAccessor_ReturnsConstructedField) {

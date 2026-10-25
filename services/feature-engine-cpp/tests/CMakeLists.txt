@@ -1,3 +1,4 @@
+# D:\fraud-detection-platform\services\feature-engine-cpp\tests\CMakeLists.txt
 # One executable per test source, each linked against the feature_engine
 # library and GoogleTest (gtest_main supplies main()), and registered with
 # CTest under the same name as its executable.
@@ -43,3 +44,11 @@ target_compile_definitions(test_python_cpp_parity PRIVATE
 
 target_link_libraries(test_feature_codec
   PRIVATE nlohmann_json::nlohmann_json)
+
+add_feature_engine_test(test_replay_processor
+  unit/transport/test_replay_processor.cpp)
+target_link_libraries(test_replay_processor PRIVATE nlohmann_json::nlohmann_json)
+
+add_feature_engine_test(test_frequency_table_json
+  unit/reference_data/test_frequency_table_json.cpp)
+target_link_libraries(test_frequency_table_json PRIVATE nlohmann_json::nlohmann_json)

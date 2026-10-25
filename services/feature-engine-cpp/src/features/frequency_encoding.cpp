@@ -6,12 +6,10 @@ namespace feature_engine::features {
 
 namespace {
 
-// Maps a FrequencyField to its locked null-placeholder, reusing the same
-// named constants entity::buildProxyEntityKey uses (not a re-declared
-// copy) so the two call sites cannot drift apart. Returns std::nullopt
-// for card1 (required/non-null; no placeholder exists) and for addr2 (no
-// placeholder is locked for it anywhere in the contract -- see the
-// header comment). A std::nullopt return here means "treat as genuinely
+// Maps a FrequencyField to its locked null-placeholder. Returns std::nullopt
+// for card1 (required/non-null; no placeholder exists).
+// For addr2 (addr2 uses the contract-defined placeholder -5).
+// A std::nullopt return here means "treat as genuinely
 // unseen," not "this field cannot be null."
 std::optional<std::int32_t> nullPlaceholderFor(reference_data::FrequencyField field) {
     switch (field) {
@@ -23,8 +21,9 @@ std::optional<std::int32_t> nullPlaceholderFor(reference_data::FrequencyField fi
             return entity::kCard5NullPlaceholder;
         case reference_data::FrequencyField::kAddr1:
             return entity::kAddr1NullPlaceholder;
-        case reference_data::FrequencyField::kCard1:
         case reference_data::FrequencyField::kAddr2:
+            return -5;
+        case reference_data::FrequencyField::kCard1:
             return std::nullopt;
     }
     return std::nullopt;  // unreachable; defensive against future enum growth
@@ -46,9 +45,8 @@ double FrequencyEncodingFeature::compute(const reference_data::FrequencyTablePro
         if (placeholder.has_value()) {
             observed_count = table.count(field_, *placeholder);
         }
-        // No placeholder for this field (card1, addr2): observed_count
-        // stays 0 -- deliberately routed into the same "unseen value"
-        // path used below, not a special case.
+        // No placeholder for this field (card1): observed_count stays 0,
+        // deliberately routed into the same "unseen value" path used below.
     }
 
     const double n = static_cast<double>(table.n());

@@ -474,16 +474,12 @@ encoder refuses (throws) rather than emit them.
 
 ### 4.1 Remaining (open)
 
-1. **`card1` non-null.** Still "[Likely]". Needs a one-time check against `train_transaction.csv`.
-   If any row has a null `card1`, either the contract changes (and the entity-key rule needs a
-   `card1` placeholder) or those rows are dropped upstream; the codec currently skips them.
-2. **Duplicate handling.** Defined separately from ordering (amendment 4) and **not yet
-   specified**. Hazard to resolve: `FeaturePipeline` rejects only `dt < last_dt`; a re-delivered
-   event with `dt == last_dt` is accepted and silently counted twice. The consumer must dedupe
-   by `transaction_id` *before* calling the pipeline, and the policy (and its memory bound) must
-   be written down.
-3. **Frequency-table JSON artifact schema.** Format approved as JSON; field layout, hashing and
-   how it binds to `frequency_table_version` are not yet defined.
+1. ~~**`card1` non-null.**~~ **CLOSED (your check).** The Pandas check on the dataset you checked reported 0
+   missing `card1` values. `card1` stays required and non-nullable; the codec keeps rejecting a null `card1`
+   (the event is skipped). *Record which file, which rows and which script produced the 0 (methodology lock 11);
+   this contract does not say whether the check covered all of `train_transaction.csv` or only a split.*
+2. ~~**Duplicate handling.**~~ **CLOSED — §5.2.1.**
+3. ~~**Frequency-table JSON artifact schema.**~~ **CLOSED, pending approval of D7 — §5.7.**
 4. **Python → Java prediction path** (HTTP vs. topic, idempotency on Java's side) — outside this
    document, not yet defined.
 5. **`event_id` format.** Contract says UUID; the Draft 1 example is elided. The codec currently
@@ -491,6 +487,17 @@ encoder refuses (throws) rather than emit them.
 6. **README (methodology lock 6).** Must acknowledge that production would need partition-aware
    ordering, event-time processing, watermarks, late-arrival handling and recomputed window
    features. Not yet written.
+7. **NEW — D9: missing-value key for `addr2`.** `addr2` is nullable on `transaction.events` and is one of the
+   six frequency-encoded fields, but feature contract §D locks placeholders only for `card2` (`-1`), `card3`
+   (`-2`), `card5` (`-3`), `addr1` (`-4`). §C says the missing-value placeholder is an ordinary vocabulary
+   entry (counted into `N`, `K` and `count`), so *some* int32 key must stand for "`addr2` missing" in the
+   artifact's `counts`, and `FrequencyEncodingFeature` must look up that same key. The contract does not define
+   it, and `frequency_encoding.cpp` was not available to this review, so what the current code does for a null
+   `addr2` is unverified. **Blocks the offline table generator, not Milestone 4.** Decide: (a) lock a literal
+   (e.g. `-5`) after a domain-profile check that `addr2` has no negative values in TRAIN/VALIDATION (the Stage 2
+   profile covered only the four entity-key fields) — and note that if this changes a feature *definition* it is
+   a contract revision and bumps `kFeatureContractVersion` (touching the codec constant and its tests); or (b)
+   document whatever the existing code already does, if it already uses a fixed literal.
 
 ---
 
@@ -507,22 +514,47 @@ encoder refuses (throws) rather than emit them.
   (hence §5.2).
 
 ### 5.2 Delivery
-* At-least-once. Every consumer of `feature.vector` (and Java's persistence of predictions) must
-  be idempotent by `transaction_id`.
-* Offset-based suppression of already-emitted outputs is optional and an optimisation only. It
-  is not an exactly-once guarantee, and Kafka transactions are not used in V1.
+* **Output is at-least-once.** Every consumer of `feature.vector` — and Java's persistence — must be idempotent
+  by `transaction_id`. Offset-based suppression of already-emitted outputs is **not** done in V1 (D6): every
+  engine start replays the whole log and re-emits a vector for every accepted event. Re-deliveries of the same
+  `transaction_id` are expected to carry the same feature values for the same log and table (state is rebuilt
+  from scratch each start; the mock-broker test `EveryRunReplaysFromOffsetZeroAndRebuildsIdenticalState` covers
+  this on its test data) but a different `computed_at_utc`, so idempotency must key on `transaction_id`, never on
+  the whole payload.
+* No Kafka transactions; the producer is idempotent (`enable.idempotence=true`) only to avoid broker-side
+  duplicates from its own retries within one run. It gives no cross-restart guarantee.
+
+### 5.2.1 Duplicate `transaction_id` (D3, D4)
+* The engine keeps an **exact, in-memory set** of the `transaction_id`s it has *accepted* in the current process.
+  An event whose id is already in the set is skipped (counted `duplicate_transaction_id`) **before**
+  `FeaturePipeline::process()` is called, so a duplicate cannot be counted twice in any entity's history.
+* **This is an in-memory, per-process guarantee, and nothing more.** It holds for one replay of one process
+  lifetime. It does not survive a restart (the set is rebuilt from the log, which is what makes the rebuilt state
+  identical), does not de-duplicate output across restarts (§5.2), and is not a distributed or durable
+  exactly-once mechanism.
+* **Bound.** At most `max_dedup_ids` ids (default 5,000,000; `--max-dedup-ids`). Reaching it is **fatal**
+  (§5.4); ids are never evicted, because eviction would let an old id be accepted a second time and silently
+  double-count it. Approximate structures (Bloom filter etc.) are not used: a false positive would silently drop a
+  genuine transaction.
+* **Only accepted ids are remembered (D4).** A message that is skipped (undecodable, out of order, rejected by
+  the pipeline) is not added to the set. Consequence: if a later event reuses the id of an *earlier skipped*
+  event, it is treated as new and accepted. Duplicates are checked before ordering, so a duplicate is always
+  reported as a duplicate, not as out-of-order.
 
 ### 5.3 Ordering
-* The simulator emits events in `transaction_dt` order on a single partition. Within that
-  partition the deterministic processing key is `(transaction_dt, kafka_offset)`.
-* The engine requires non-decreasing `transaction_dt`. Equal `transaction_dt` values are
-  processed in offset order and, by the strict `prior_dt < transaction_dt` rule, never see each
-  other.
+* The simulator emits events in `transaction_dt` order on a single partition. The deterministic processing key is
+  `(transaction_dt, kafka_offset)`.
+* The engine requires **non-decreasing `transaction_dt`** in offset order and **strictly increasing offsets**.
+  Equal `transaction_dt` values are allowed; they are processed in offset order and, by the strict
+  `prior_dt < transaction_dt` rule, never see each other. A message whose offset is `<=` the highest offset
+  already seen (re-delivery, seek back) is skipped without being decoded (`redelivered_offset`). A message whose
+  `transaction_dt` is lower than the last accepted one is skipped (`out_of_order`).
+
 * An event whose `transaction_dt` is lower than the last accepted one is **out of order**: it is
   skipped, logged and counted, and does not change engine state.
 * This is a deliberate scope boundary, not a claim that Kafka orders events globally (lock 6).
 
-### 5.4 Invalid and skipped messages
+### 5.4 Invalid and skipped messages — fatal conditions and restart-and-replay (D5)
 * A message that fails decoding (malformed JSON, missing/null/wrongly-typed field, out-of-range
   value, unsupported schema major, bad timestamp, empty id), or is out of order, is **skipped,
   logged with its reason, and counted**; it never reaches `FeaturePipeline`, so engine state is
@@ -531,6 +563,30 @@ encoder refuses (throws) rather than emit them.
   its entity's history, so later features for that entity will differ from the offline
   (training) computation. Runs used for evaluation or demos should report the skip counters and
   expect them to be zero.
+
+Skips (§5.4 above) are **recoverable**: counted, logged, state untouched. The following are **fatal**: the engine
+stops with exit code 2 and prints `FATAL: <reason>`. It does not retry them itself and does not continue with
+degraded state ("fail closed").
+
+| # | Condition | Why it cannot be skipped |
+|---|---|---|
+| 1 | Frequency-table artifact missing, unreadable, or failing any §5.7 check (incl. contract-revision or SHA-256-pin mismatch) | Every `freq_*` value would be wrong |
+| 2 | Input topic unavailable, or broker unreachable at start (metadata request, 10 s) | Nothing to replay |
+| 3 | Input topic does not have exactly one partition | The ordering rule (§5.3) assumes one partition |
+| 4 | Consumer cannot be created/assigned, or a non-transient consumer error mid-stream | Replay would be incomplete → silent feature skew |
+| 5 | Dedupe capacity reached (§5.2.1) | Continuing would require evicting ids or dropping events |
+| 6 | An event accepted by `FeaturePipeline` cannot be serialised | State was already mutated; skipping it would make later features differ from offline |
+| 7 | Producer cannot be created, `produce` fails (other than a full queue, which is retried a bounded number of times), a **delivery report reports failure**, or the final flush is incomplete | A vector the engine believes it published may not exist |
+
+Transient broker errors (transport failure, all brokers down, name resolution) after a successful start are logged
+and polling continues; they are not fatal.
+
+**Restart-and-replay, made explicit.** After a fatal exit: (1) vectors already delivered **stay on
+`feature.vector`**; nothing is retracted. (2) The next start reads `transaction.events` from offset 0, rebuilds all
+state, and re-emits every accepted event (§5.2). (3) No committed offset, checkpoint or partial state is used.
+(4) Who restarts the process (compose restart policy, supervisor) is a deployment decision **not yet made**; the
+engine only guarantees the exit code. (5) If the cause is persistent (e.g. fatal #5, a bad table), restarting
+will fail the same way.
 
 ### 5.5 Persistence
 * Java owns all MongoDB persistence (transactions, predictions, feature vectors alongside
@@ -547,6 +603,87 @@ encoder refuses (throws) rather than emit them.
   Evidence is the codec's test suite (edge values + 100,000 random finite bit patterns × 8
   fields); it is a tested property, not a proof.
 
+#### One limitation that still stands
+The wire codec (Milestone 3, committed, unchanged) still resolves a duplicated JSON key in `transaction.events` to
+its last occurrence. D7's duplicate-key detection exists only in the table loader. Closing the same gap in the
+codec is a small, separate change to committed code and has **not** been made.
+
+### 5.7 — Frequency-table artifact (D7, pending approval)
+#### 5.7.1 Format (`artifact_schema_version` `"1.0.0"`; all keys required, none other allowed)
+```json
+{
+  "artifact_schema_version": "1.0.0",
+  "feature_contract_version": "1.7",
+  "frequency_table_version": "freq-table-1",
+  "n_train_rows": 295270,
+  "alpha": 1.0,
+  "fields": {
+    "card1": {"k": 13553, "counts": {"9633": 1234, "...": 1}},
+    "card2": { "...": "same shape" },
+    "card3": { "...": "same shape" },
+    "card5": { "...": "same shape" },
+    "addr1": { "...": "same shape" },
+    "addr2": { "...": "same shape" }
+  }
+}
+```
+(`...` marks elision for this document only. A real file contains all six fields in full, with every level of
+every field listed.)
+
+#### 5.7.2 Invariants, each derived from `feature_contract.md` §C / `blocker3_frequency_encoding_semantics.md`
+The loader rejects the file (fatal #1) on any violation.
+
+| Rule | Source in the contract |
+|---|---|
+| `k == counts.size()` and every `count >= 1`: the artifact lists **every** level | §C: `K` = distinct TRAIN levels incl. placeholder; "every vocabulary entry has `count(v) >= 1` by construction"; a value absent from the table is *unseen* and gets `α/(N+α·K)`. A pruned table would score a pruned-but-seen value as unseen → silent Python/C++ divergence. |
+| `sum(counts) == n_train_rows`, **for each of the six fields** | §C/blocker3 §3: the placeholder is an ordinary value "counted into `N`/`K`", so every TRAIN row contributes exactly one value per field and `N = |TRAIN|` is common to all fields. Also catches truncation/pruning. |
+| `n_train_rows <= 2^53`; `n_train_rows + alpha*k` finite | The formula is evaluated in IEEE-754 double on both sides (§C parity rule); beyond 2^53 integers are not exact. |
+| `alpha > 0` and finite | blocker3 §2.3: the plain (unsmoothed) rate was rejected; `alpha = 0` is that rate and makes the unseen floor 0. `alpha`'s *value* remains DRAFT. |
+| `counts` keys are canonical decimal int32 strings (no `+`, no leading zeros, no `-0`) | Makes "distinct string" ⇔ "distinct integer". Negative keys are the locked placeholders. |
+| **No duplicate object key anywhere in the document** | A repeated key would silently keep the last value in a standard JSON parser. |
+| `artifact_schema_version` is strict `MAJOR.MINOR.PATCH` (digits only, no leading zeros, no pre-release/build suffix); `MAJOR == 1`; `MINOR <= 0`; `PATCH` ignored | §6 rules: MAJOR = incompatible, MINOR = additive field, PATCH = clarification. A newer MINOR adds a key this key-rejecting loader cannot know. |
+| `feature_contract_version` equals the revision the binary implements (`"1.7"`) | §C: the table is "fit once per `(TRAIN population, feature-contract version)` pair". Revision 1.7 is what fixed the placeholder literals that appear as keys. |
+| `frequency_table_version`: 1–64 chars of `[A-Za-z0-9._-]`, first char alphanumeric | It is a join key written into every `feature.vector` and Mongo document. (Hygiene rule, not derived from §C.) |
+
+**Not checked (the loader cannot know):** that the counts are the true TRAIN counts; that keys lie in a field's
+real value range; which negative key belongs to which field. Those are properties of the offline fit and are
+recorded in that experiment's record.
+
+#### 5.7.3 How `frequency_table_version` binds to the artifact; content hash (V1 decision)
+* `frequency_table_version` is a **label**. The artifact's **content** is identified by the **SHA-256 of the file's
+  exact bytes**. The label alone does not bind to content: nothing stops two different files carrying the same
+  label.
+* The digest is **not stored inside the file** (a file cannot contain its own hash; canonicalising JSON across
+  Python and C++ to hash "the content" is a parity trap) and is **not on the wire in V1** (that would be a
+  `schema_version` change).
+* **V1 mechanism.** The engine computes the digest over the bytes it actually read and prints it at start
+  (`frequency_table_sha256=…`). If `--frequency-table-sha256 <hex>` is passed, a mismatch is fatal #1. The offline
+  generator records the same digest in the fit's experiment record (methodology lock 11) next to the label and
+  the TRAIN boundaries; the future model-version record carries `(model_version, frequency_table_version,
+  frequency_table_sha256)` together.
+* **Rule:** a `frequency_table_version` must never be reused for different bytes. A refit gets a new label. The
+  recorded digest is what makes a violation detectable; the pin is optional so that ad-hoc local runs stay
+  simple.
+* Treat the artifact as **binary** in git (`*.json -text` for this file, or a dedicated extension): a CRLF
+  conversion changes the digest.
+* **Out of V1 scope:** the Python inference service verifying label/digest against the model version (V2 model
+  versioning); a digest on the wire.
+
+#### 5.7.4 Obligations on the (not yet written) offline generator
+Fit on TRAIN only; map a missing value to the field's locked placeholder (`card2`→`-1`, `card3`→`-2`,
+`card5`→`-3`, `addr1`→`-4`; `card1` has none; `addr2` per D9) **before** counting; list every level; write
+`k = len(counts)` and `n_train_rows = |TRAIN|`; run the same §5.7.2 checks in Python before writing; write the file,
+hash its bytes, and record label + digest + TRAIN boundaries + seed/commit in the experiment record.
+
+## 5.8 — Observability (D8, V1 scope)
+* Each skipped message is logged with its reason, **at most 20 lines per reason** (`max_logged_skips_per_reason`);
+  further skips of that reason are counted, not logged.
+* Counters (`seen`, `produced`, `delivered`, `skipped` split into `decode_failed[reason]`, `duplicate`,
+  `out_of_order`, `redelivered_offset`, `pipeline_rejected`) are printed once at **normal** exit. On a fatal exit
+  only the `FATAL:` line and the already-logged skip lines are printed; the counters are lost.
+* No metrics endpoint, no Prometheus (excluded for V1/V2). Evaluation or demo runs should report the summary and
+  expect every skip counter to be zero (§5.4).
+
 ## 6. Versioning rules
 
 | Field | Versions | Bump when |
@@ -554,6 +691,7 @@ encoder refuses (throws) rather than emit them.
 | `schema_version` (`MAJOR.MINOR.PATCH`) | the wire shape of `transaction.events` / `feature.vector` | MAJOR: incompatible shape change (consumers reject unknown majors). MINOR: additive field. PATCH: clarification only. |
 | `feature_contract_version` (`"1.7"`) | the revision of `feature_contract.md` the feature code implements | any change to a feature definition, window, null rule, or the parity-locked computation; equals the contract's revision number |
 | `frequency_table_version` | the fitted frequency-table artifact | every refit; always paired with a model version |
+| `artifact_schema_version` (`MAJOR.MINOR.PATCH`, `"1.0.0"`) | the JSON layout of the frequency-table artifact | MAJOR: incompatible; MINOR: additive key (older loaders reject it); PATCH: clarification only |
 
 The three move independently. Every metric or experiment record (methodology lock 11) must cite
 all three.

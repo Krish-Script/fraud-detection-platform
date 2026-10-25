@@ -33,7 +33,7 @@ inline constexpr std::string_view kFeatureVectorSchemaVersion = "1.0.0";
 // Version of feature_contract.md that the feature calculations in this build implement.
 // Distinct from the wire schema version and from frequency_table_version
 // (which travels in FeatureVector). Must be bumped together with the contract revision.
-inline constexpr std::string_view kFeatureContractVersion = "1.7";
+inline constexpr std::string_view kFeatureContractVersion = "1.8";
 
 // ---- Decoded transaction.events ------------------------------------------------------
 
