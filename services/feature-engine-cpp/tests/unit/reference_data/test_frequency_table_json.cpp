@@ -73,6 +73,71 @@ TEST(FrequencyTableJson, ValidDocumentLoadsEveryValue) {
     EXPECT_EQ(t.k(rd::FrequencyField::kAddr1), 2);
 }
 
+// --- field-specific reserved missing-value placeholders -----------------------------------------
+void replaceCountKey(json& doc, const char* field, const char* old_key, const char* new_key) {
+    auto& counts = doc["fields"][field]["counts"];
+    const std::int64_t count = counts.at(old_key).get<std::int64_t>();
+    counts.erase(old_key);
+    counts[new_key] = count;
+}
+
+TEST(FrequencyTableJson, ReservedPlaceholderIsAllowedOnlyForItsOwnField) {
+    // The valid baseline already proves that card2=-1, card3=-2, card5=-3 and addr1=-4 are allowed.
+    // addr2=-5 is also allowed when present.
+    json with_addr2_placeholder = validDoc();
+    with_addr2_placeholder["fields"]["addr2"]["counts"] = json{{"-5", 10}, {"87", 920}, {"60", 70}};
+    with_addr2_placeholder["fields"]["addr2"]["k"] = 3;
+    EXPECT_NO_THROW(parse(with_addr2_placeholder));
+
+    // A field does not have to contain its placeholder if no TRAIN row was missing.
+    EXPECT_NO_THROW(parse(validDoc()));  // addr2 has no -5 level here
+}
+
+TEST(FrequencyTableJson, RejectsReservedPlaceholderUnderWrongField) {
+    struct Case {
+        const char* field;
+        const char* existing_key;
+        const char* reserved_key;
+        const char* owner;
+    };
+    const Case cases[] = {
+        {"card2", "452", "-2", "card3"},
+        {"card2", "452", "-3", "card5"},
+        {"card2", "452", "-4", "addr1"},
+        {"card2", "452", "-5", "addr2"},
+        {"card3", "150", "-1", "card2"},
+        {"card3", "150", "-3", "card5"},
+        {"card3", "150", "-4", "addr1"},
+        {"card3", "150", "-5", "addr2"},
+        {"card5", "226", "-1", "card2"},
+        {"card5", "226", "-2", "card3"},
+        {"card5", "226", "-4", "addr1"},
+        {"card5", "226", "-5", "addr2"},
+        {"addr1", "315", "-1", "card2"},
+        {"addr1", "315", "-2", "card3"},
+        {"addr1", "315", "-3", "card5"},
+        {"addr1", "315", "-5", "addr2"},
+        {"addr2", "87", "-1", "card2"},
+        {"addr2", "87", "-2", "card3"},
+        {"addr2", "87", "-3", "card5"},
+        {"addr2", "87", "-4", "addr1"},
+    };
+    for (const auto& c : cases) {
+        json d = validDoc();
+        replaceCountKey(d, c.field, c.existing_key, c.reserved_key);
+        expectRejected(d, std::string("reserved placeholder '") + c.reserved_key +
+                             "' belongs to field '" + c.owner + "'");
+    }
+}
+
+TEST(FrequencyTableJson, Card1RejectsEveryReservedPlaceholder) {
+    for (const char* reserved : {"-1", "-2", "-3", "-4", "-5"}) {
+        json d = validDoc();
+        replaceCountKey(d, "card1", "1111", reserved);
+        expectRejected(d, "card1 has no reserved missing-value placeholder");
+    }
+}
+
 TEST(FrequencyTableJson, RejectsStructuralProblems) {
     expectRejected(json::array(), "not an object");
     {

@@ -2,6 +2,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <array>
 #include <charconv>
 #include <cmath>
 #include <fstream>
@@ -57,6 +58,32 @@ std::int32_t parseInt32Key(const std::string& s, const std::string& where) {
         bad(where, "counts key '" + s + "' is not a canonical decimal int32");
     }
     return out;
+}
+
+struct ReservedPlaceholder {
+    std::int32_t value;
+    std::string_view field;
+};
+
+constexpr std::array<ReservedPlaceholder, 5> kReservedPlaceholders{{
+    {-1, "card2"},
+    {-2, "card3"},
+    {-3, "card5"},
+    {-4, "addr1"},
+    {-5, "addr2"},
+}};
+
+void checkReservedPlaceholderKey(const std::string& field, std::int32_t key, const std::string& where) {
+    for (const auto& reserved : kReservedPlaceholders) {
+        if (key != reserved.value) continue;
+        if (field == reserved.field) return;
+        if (field == "card1") {
+            bad(where, "card1 has no reserved missing-value placeholder; key '" + std::to_string(key) +
+                           "' is reserved for field '" + std::string(reserved.field) + "'");
+        }
+        bad(where, "reserved placeholder '" + std::to_string(key) + "' belongs to field '" +
+                       std::string(reserved.field) + "', not '" + field + "'");
+    }
 }
 
 // --- duplicate object keys -----------------------------------------------------------------------
@@ -147,6 +174,7 @@ FrequencyTableProvider::FieldFrequencyTable parseField(const json& f, const std:
     for (auto it = counts.begin(); it != counts.end(); ++it) {
         const std::string at = where + ".counts['" + it.key() + "']";
         const std::int32_t value = parseInt32Key(it.key(), where + ".counts");
+        checkReservedPlaceholderKey(name, value, at);
         const std::int64_t c = asInt64(it.value(), at);
         if (c < 1) bad(at, "count must be >= 1 (a level that was not observed in TRAIN is not listed)");
         // sum + c would exceed n_train_rows; compared this way round so it cannot overflow.

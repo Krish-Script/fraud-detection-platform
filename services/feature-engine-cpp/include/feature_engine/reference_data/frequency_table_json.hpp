@@ -43,10 +43,15 @@
 //  * frequency_table_version is an identifier (it is a join key written into every feature.vector):
 //    1..64 chars from [A-Za-z0-9._-], starting with an alphanumeric.
 //
+// Reserved missing-value placeholders are checked against their owning field: card2=-1,
+// card3=-2, card5=-3, addr1=-4, and addr2=-5. A field may omit its placeholder if no TRAIN row
+// was missing; card1 has no placeholder and rejects all five reserved keys. Other keys (including
+// negative values not reserved above) are not constrained by this loader.
+//
 // What this loader deliberately does NOT check (it cannot know): that the counts really are the
-// TRAIN counts, that keys fall in a field's real value range, or which negative key is which
-// field's placeholder. Those are properties of the offline fit and are recorded, with the file's
-// SHA-256, in that experiment's record (methodology lock 11).
+// TRAIN counts or that non-reserved keys fall in a field's real value range. Those are properties
+// of the offline fit and are recorded, with the file's SHA-256, in that experiment's record
+// (methodology lock 11).
 //
 // Binding to frequency_table_version: the label identifies the artifact in the pipeline; the SHA-256
 // of the file's exact bytes (LoadedFrequencyTable::sha256_hex) identifies its content. The digest is
