@@ -1,0 +1,124 @@
+# =============================================================================
+# docker-compose.yml  --  Milestone 5, step 1: LOCAL DEVELOPMENT infrastructure
+#
+#   * Kafka (single node, KRaft, no ZooKeeper)
+#   * MongoDB
+#
+# NOT production-secure: single broker, PLAINTEXT, no TLS, dev credentials,
+# ports bound to loopback only. Do not expose this to a network.
+#
+# Source of truth for the Kafka settings below:
+#   - docs/architecture/inter_service_data_contract.md  (section 5.1, 5.4)
+#   - services/feature-engine-cpp/src/transport/kafka_consumer.cpp
+# Everything NOT traceable to those two is marked "ASSUMPTION".
+#
+# Client addressing (see README of this step for the full reasoning):
+#   host-run clients (C++ engine built under MSYS2, Java from IDE/Maven)
+#       -> 127.0.0.1:9092
+#   future containerised clients on the Compose network
+#       -> kafka:19092
+# =============================================================================
+
+name: fraud-detection-platform
+
+services:
+  # ---------------------------------------------------------------------------
+  # Kafka -- KRaft combined broker+controller, one node
+  # ---------------------------------------------------------------------------
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: fraud-kafka
+    hostname: kafka
+    ports:
+      # Loopback only: reachable from this machine, not from the LAN.
+      - "127.0.0.1:9092:9092"
+    environment:
+      # --- KRaft identity -----------------------------------------------------
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+
+      # --- Listeners ----------------------------------------------------------
+      # HOST       : what a client on the Windows host connects to (published port).
+      # INTERNAL   : what another container connects to (also used for the
+      #              broker's own inter-broker traffic and the healthcheck).
+      # CONTROLLER : KRaft quorum traffic; never advertised to clients.
+      KAFKA_LISTENERS: "HOST://:9092,INTERNAL://:19092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "HOST://127.0.0.1:9092,INTERNAL://kafka:19092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "HOST:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "INTERNAL"
+
+      # --- Single-broker replication settings ---------------------------------
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+
+      # --- Topic policy -------------------------------------------------------
+      # The C++ engine requires transaction.events to exist with exactly ONE
+      # partition and the contract requires retention.ms=-1 on it. A topic that
+      # a client auto-creates would get broker defaults (7-day retention), which
+      # would silently break replay-from-offset-0. So: no auto-creation; topics
+      # are created explicitly (see runbook).
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_NUM_PARTITIONS: "1"
+
+      # --- Storage ------------------------------------------------------------
+      KAFKA_LOG_DIRS: "/var/lib/kafka/data"
+    volumes:
+      # The transaction.events log IS the replay source (contract 5.1: the engine
+      # rebuilds all state from offset 0 on every start). It must survive
+      # `docker compose down`. `docker compose down -v` DESTROYS it.
+      - kafka-data:/var/lib/kafka/data
+    # Give the broker time to close log segments cleanly on stop.
+    stop_grace_period: 30s
+    healthcheck:
+      # Healthy == the broker answers an ApiVersions request on the INTERNAL listener.
+      test:
+        - "CMD-SHELL"
+        - "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:19092 > /dev/null 2>&1"
+      interval: 10s
+      timeout: 20s
+      retries: 12
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # MongoDB -- single node, auth enabled with a dev-only root user
+  # ---------------------------------------------------------------------------
+  mongo:
+    image: mongo:7.0.41
+    container_name: fraud-mongo
+    hostname: mongo
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      # DEV-ONLY credentials. Override via a .env file next to this compose file
+      # (MONGO_ROOT_USERNAME / MONGO_ROOT_PASSWORD) if you prefer; keep .env out of git.
+      # NOTE: the image applies these ONLY when /data/db is empty (first start).
+      MONGO_INITDB_ROOT_USERNAME: "${MONGO_ROOT_USERNAME:-fraud_dev}"
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_ROOT_PASSWORD:-fraud_dev_password}"
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+    healthcheck:
+      # Authenticated ping: proves mongod is up AND that the root user exists
+      # (so it does not report healthy during the image's temporary init-time server).
+      # $$ is Compose escaping for a literal $ evaluated inside the container.
+      test:
+        - "CMD-SHELL"
+        - >-
+          mongosh --quiet
+          -u "$$MONGO_INITDB_ROOT_USERNAME"
+          -p "$$MONGO_INITDB_ROOT_PASSWORD"
+          --authenticationDatabase admin
+          --eval "quit(db.adminCommand({ ping: 1 }).ok === 1 ? 0 : 1)"
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  kafka-data:
+  mongo-data:
+  mongo-config:
