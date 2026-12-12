@@ -22,6 +22,10 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+
+# Java
+.idea/
 
 # IDE
 .vscode/

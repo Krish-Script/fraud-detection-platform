@@ -1,0 +1,28 @@
+spring:
+  main:
+    web-application-type: none        # no REST layer in this step
+  kafka:
+    bootstrap-servers: 127.0.0.1:9092 # docker-compose.yml HOST listener (host-run client)
+    producer:
+      acks: all                       # required by idempotence
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        # Contract 5.2: idempotent producer, to avoid broker-side duplicates from its own retries.
+        # KafkaEventSender refuses to start if these are not effective.
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5   # <= 5 keeps per-partition order under idempotence
+        delivery.timeout.ms: 120000
+
+replay:
+  enabled: false                      # nothing is published unless --replay.enabled=true
+  dry-run: false                      # true: load/validate CSVs and inspect the topic, publish nothing
+  transaction-csv: data/raw/ieee-cis/train_transaction.csv   # relative to the working directory
+  identity-csv: data/raw/ieee-cis/train_identity.csv
+  min-transaction-dt: 86400           # feature_contract.md section A, TRAIN window (inclusive)
+  max-transaction-dt: 7306520
+  expected-row-count: 295270          # feature_contract.md section A TRAIN row count; delete the line to disable the check
+  topic: transaction.events
+  publish-timeout-seconds: 120
+  admin-timeout-seconds: 30
+  max-in-flight: 1000                 # un-acked sends before the publisher waits for the oldest
