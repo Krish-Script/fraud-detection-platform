@@ -216,6 +216,13 @@ formula already answers deterministically.
 
 ## 4. Exact Deterministic Rule (for the contract)
 
+> **Historical rule — superseded in part:** This section records the original
+> full-TRAIN fitted-table semantics. The TRAIN-row feature-generation rule was
+> subsequently superseded by the point-in-time expanding-count requirement
+> locked in `feature_contract.md` §C (Revision 1.5). The frozen full-TRAIN
+> table remains the serving reference for VALIDATION, FINAL HOLDOUT, and live
+> inference. See the Revision 1.5 correction addendum below.
+
 - **Fitting population / cutoff:** TRAIN (`W0+W1`) only. VALIDATION (`W2`)
   and FINAL HOLDOUT (`W3`) never contribute to fitting.
 - **Current-transaction exclusion:** structural, not per-row — the table is
