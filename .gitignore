@@ -71,3 +71,9 @@ build-kafka/
 
 # Generated frequency-table artifacts
 /experiments/frequency_table_artifacts/
+
+# ML artifacts (Milestone 6): models and derived matrices are never committed; ledger JSON under experiments/ledger/ is tracked
+models/
+*.joblib
+*.pkl
+data/derived/

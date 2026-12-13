@@ -323,6 +323,16 @@ encoder refuses (throws) rather than emit them.
 * An event whose `transaction_dt` is lower than the last accepted one is **out of order**: it is
   skipped, logged and counted, and does not change engine state.
 * This is a deliberate scope boundary, not a claim that Kafka orders events globally (lock 6).
+* **Simulator tie-break (producer side).** The simulator publishes events in (`transaction_dt` ascending, numeric
+  `transaction_id` ascending) order: events with equal `transaction_dt` are ordered by numeric `transaction_id`
+  (`CsvValues::compareCanonicalIds`; ids are canonical decimal strings). This is a simulator rule, not a Kafka
+  property, and it is not the consumer's processing key, which remains (`transaction_dt`, `kafka_offset`). It applies
+  to simulator runs made with `ReplayPlanner.java` at git commit `22d37c6e486df4cf2cc8365ec70d0caa5164114e` (git blob
+  `70eb03909660f435cd37639617c80170dd5fbb3f`) and to later runs that keep this comparator. It does not change any
+  D.2, D.3 or §C value; it determines D.1 only where the `K_HIST`-th and `(K_HIST+1)`-th most recent strict priors
+  share a `transaction_dt` (20 rows on TRAIN+VALIDATION). **The order of equal-`transaction_dt` events in the
+  existing `transaction.events` topic (TRAIN, offsets 0..295270) is not verified by this document;** verification is
+  pending a separately approved read-only extraction (`docs/architecture/rev1.9_decision_register.md`, DEC-3, E5).
 
 ### 5.4 Invalid and skipped messages — fatal conditions and restart-and-replay (D5)
 * A message that fails decoding (malformed JSON, missing/null/wrongly-typed field, out-of-range

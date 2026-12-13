@@ -13,6 +13,12 @@ Where my recommendation changed from an earlier draft, it is marked **REVISED** 
 per-row bound `B_row`, and the pairwise envelope `2·B_row`). DEC-3 stays OPEN. Appendix A1 is replaced by E-1″.
 `MIN_FRAUD_PER_CELL` is fixed at 30 (DRAFT) in Appendix A4, so this register contains no unresolved placeholders.
 
+**Change note, 2026-12-12.** DEC-3 is narrowed, not closed, into two statements: (a) the producer-side tie-break rule
+for all future and scratch simulator runs, which is settled by committed code, and (b) the order of equal-`TransactionDT`
+events in the existing `transaction.events` topic, which stays unverified pending a separately approved read-only E5.
+The no-topic fingerprint shortcut is ruled out. Companion text for inter-service §5.3 is in Appendix A2 and has been
+applied to `inter_service_data_contract.md`.
+
 ---
 
 ## 1. Summary table
@@ -21,7 +27,7 @@ per-row bound `B_row`, and the pairwise envelope `2·B_row`). DEC-3 stays OPEN. 
 |---|---|---|---|---|
 | DEC-1 | Decouple `feature_contract_version` from the document revision (B-2)? | **APPROVED — Alternative A (B-2), prospective.** Current serving version remains `"1.8"` | Documentation only: inter-service §6 and feature-contract changelog convention | No code, artifact, test, Kafka or replay changes authorized |
 | DEC-2 | Segment set: quartiles (Q) or Stage 1 `amount_bucket` (S)? | **REVISED → S.** Keep all four Stage 1 buckets verbatim; drop Q | Only §F | No. Under S the quartile script is not needed |
-| DEC-3 | How does the replay order equal `TransactionDT` events? | **OPEN.** Provenance unverified (E1–E3/E5 pending). Generic D-2′ retained; no named rule in D-2 | Only D-2's named rule; generic D-2′ unblocks the rest | Yes, for the D.1 cap-boundary path (Milestone 6: 20 rows, 16 value-sensitive) |
+| DEC-3 | How does the replay order equal `TransactionDT` events? | **OPEN, narrowed.** (a) Future and scratch runs: `(TransactionDT asc, numeric TransactionID asc)` per committed `ReplayPlanner` — settled. (b) Existing `transaction.events` topic: unverified until E5 is approved and run. Generic D-2′ retained | No. D-2′ is generic and approvable | Only for parity claims on the existing topic's D.1 cap-boundary rows (20 rows: 10 TRAIN, 10 VALIDATION; 16 value-sensitive) |
 | DEC-4 | Numerical comparison regimes | **Tier-1 bit-identity: LOCKED. `freq_*` exact: LOCKED. `B_row`: PROVISIONAL** (hand-derived, not independently validated, non-gating). No z-score tolerance frozen | Only E-1″'s `B_row` status, which is stated as provisional | No. Does not block E-1″ numbers or the comparison harness |
 | DEC-5 | Fit before stream parity, or gate VALIDATION labels behind parity? | **FROZEN.** Build and fit now; load VALIDATION labels only after parity or a written waiver | No. E-3b text is approvable (DEC-5 frozen) | Yes, for the first VALIDATION evaluation |
 | DEC-6 | Where does the Stage 1 / W3 disclosure live? | **FROZEN.** §E note; §A stays unchanged | No. E-5 text is approvable (DEC-6 frozen) | No |
@@ -134,56 +140,72 @@ delayed-label feed is specified. `has_identity_info` (as `identity_info_present`
 
 ---
 
-### DEC-3 — Replay tie-break (U-1) — **OPEN**
+### DEC-3 — Replay tie-break (U-1) — **OPEN, narrowed 2026-12-12**
 
 **Exact question.** In what order does the replay planner publish events with equal `TransactionDT`, both for
 the run that produced the existing `transaction.events` and for any future scratch run?
 
-**Status: OPEN.** Replay tie-break provenance is unverified (E1–E3/E5 pending). On TRAIN+VALIDATION the two candidate
-rules, CSV order and `(TransactionDT, TransactionID)` order, emit identical sequences (0 divergences), so the value of
-any feature on this data is not sensitive to which of the two was used. That does **not** establish which rule the replay
-actually used, and it does not extend to any other order the replay could have produced. The generic D-2′ wording
-(Appendix A2) is retained. No named rule goes into D-2 or inter-service §5.3 until the evidence below settles it.
+**Status: OPEN, narrowed into two statements that must not be conflated.**
 
-**Recommendation.** Do not name a rule in D-2 until it is established from evidence. Use the generic wording in
-Appendix A2 for now.
+- **(a) Rule for all future and scratch simulator runs — SETTLED by committed code.** Events are published in
+  `(TransactionDT ascending, numeric TransactionID ascending)` order, implemented by `ReplayPlanner.ORDER` with
+  `CsvValues::compareCanonicalIds`. Source: `services/transaction-gateway-java/src/main/java/com/frauddetection/gateway/replay/ReplayPlanner.java`
+  at commit `22d37c6e486df4cf2cc8365ec70d0caa5164114e`, git blob SHA-1 `70eb03909660f435cd37639617c80170dd5fbb3f`.
+  This is a producer-side simulator rule. It is not a Kafka property, and it is not the consumer's processing key,
+  which remains `(transaction_dt, kafka_offset)`.
+- **(b) Order of equal-`TransactionDT` events in the existing `transaction.events` topic — UNVERIFIED.** The planner
+  source in the working tree when that topic was built was uncommitted, and nothing recorded from the live run
+  establishes what it did (gaps below). Verification needs the read-only extraction E5, which requires separate explicit approval.
+
+On TRAIN+VALIDATION the two candidate rules, CSV order and `(TransactionDT, TransactionID)` order, emit identical
+sequences (0 divergences). So (b) is *expected* to hold. Expected is not verified, and this register does not claim it.
 
 **What is established.**
-- **[Certain]** Contract §5.3 defines only the consumer key `(transaction_dt, kafka_offset)`. It defines **no** simulator tie-break.
-- **[Certain]** The simulator I delivered earlier orders by `TransactionDT` ascending, then numeric `TransactionID` ascending. `ReplayPlanner.java` has SHA-256 `5b313715a0a98c0450f75457b220b62ea539489b7b3908553926fe15edb01e18` (my scratchpad copy). The ordering uses `CsvValues.compareCanonicalIds` (shorter string is smaller, otherwise lexicographic, valid for canonical decimal ids). A unit test, `equalDtTieBrokenByNumericTransactionId`, covers it.
-- **[Certain]** That source comment calls the tie-break "a documented gap-fill". It is a rule **I introduced**, not one the contract defines.
+- **[Certain]** Contract §5.3 defines the consumer key `(transaction_dt, kafka_offset)`. It defines no simulator tie-break until the companion text in Appendix A2 is applied.
+- **[Certain]** The committed `ReplayPlanner.java` orders by `TransactionDT` ascending, then numeric `TransactionID` ascending via `CsvValues::compareCanonicalIds` (shorter string is smaller, otherwise lexicographic, valid for canonical decimal ids). The blob SHA-1 above was re-derived from the pushed tree. `ReplayPlannerTest`, `CsvValues` and `TransactionCsvReader` were inspected: the comparator behaves as described and nothing reorders or filters rows beyond the `TransactionDT` window.
+- **[Certain]** The tie-break is a rule introduced by the project, described in the source as a "documented gap-fill". The contract did not define it.
 - **[Certain]** Offline comparison on TRAIN+VALIDATION: CSV order and `(TransactionDT, TransactionID)` order produce identical sequences, 0 divergences.
-- **[Unknown]** Your local file may differ, and the replay that built the existing topic used your local build. The delivered copy is not evidence of what ran.
-- **[Certain]** `transaction.events` holds TRAIN only (offsets 0..295270). VALIDATION tie order cannot be read from it.
+- **[Certain]** `transaction.events` holds TRAIN only (offsets 0..295270). VALIDATION tie order cannot be read from it; for VALIDATION, statement (a) is the only source.
+- **[Certain, reported]** The planner source present at replay time had a line-ending-normalised SHA-256 of `3a2bf04a7354afd783fa9bbdd6d7d8d63eac30fd8c7904609c56c82a2c556b55`, which differs from the earlier delivered copy (`5b313715a0a98c0450f75457b220b62ea539489b7b3908553926fe15edb01e18`). The visible differences are Javadoc bullet markers only; the two files were not byte-diffed.
+- **[Certain, reported]** The only recovered `Plan:` line (`csv already chronological=true, rows tied with previous dt=9460`) is from a dry run. No console log of the live replay was saved.
 
-**Exact source and evidence needed, in priority order.**
+**Evidence status.**
 
-| # | Evidence | Settles |
+| # | Evidence | Status |
 |---|---|---|
-| E1 | Your local `ReplayPlanner.java` at the working tree used for the replay, and its SHA-256 against `5b313715…01e18` (or a diff) | The comparator actually in the code |
-| E2 | Local `CsvValues.java` (`compareCanonicalIds`), `ReplayPlannerTest.java` (the tie test) and `TransactionCsvReader.java` (nothing reorders or filters rows) | That the comparator behaves as described |
-| E3 | The original replay console line `Plan: … csv already chronological=<true/false>, rows tied with previous dt=<n>` (logged at `ReplayService.java:88`) | `n` should equal 9,460, matching the v2 validator's adjacent-equal-pair count. If `chronological=true`, the CSV was already in the planner's order and no re-sort occurred. If `false`, the comparator decided the tie order, so E1 is decisive |
-| E4 | Offline CSV check: number of equal-`dt` groups in TRAIN+VALIDATION whose CSV row order differs from ascending `TransactionID` | **Done: 0 divergences.** Shows the two candidate rules coincide on this data; does not show which was used |
-| E5 | Only if E1–E3 cannot settle it: read-only extraction of the `transaction_id` sequence inside equal-`dt` runs from existing `transaction.events` (needs your explicit approval) | The tie order actually on the topic |
+| E1 | Replay-time `ReplayPlanner.java` against the delivered copy | **Inconclusive.** Hashes differ; difference described as Javadoc-only but not byte-diffed |
+| E2 | `CsvValues`, `ReplayPlannerTest`, `TransactionCsvReader` | **Done.** Behaviour as described |
+| E3 | Live-run `Plan:` console line | **Gap.** Dry-run line only |
+| E4 | CSV order vs ascending `TransactionID` in equal-`dt` groups | **Done: 0 divergences.** The two candidate rules coincide on this data; this does not show which one was used |
+| E5 | Read-only extraction of the `transaction_id` sequence inside equal-`dt` runs of `transaction.events` | **Not run.** Needs separate explicit approval. This is the only way to verify the existing topic |
+| — | Recompute the topic fingerprint offline | **Ruled out.** `kafka-topic-fingerprint/v1` (`validate_kafka_replay_v2.py`, lines 79 and 253–304) hashes partition, offset, value length and the raw JSON value bytes, and the values contain publish-time fields, so it cannot be recomputed from the CSV |
 
-**How much it matters [Certain by code reading plus measurement].** Tie order affects only D.1 when the K_HIST-th and
-(K_HIST+1)-th most recent strict priors share a `TransactionDT`. D.2 and D.3 ignore it, and so does the §C
-expanding count (strict `<`). The D.1 cap-boundary sensitivity count is **20 rows**, of which **16 are
-value-sensitive** (the two tied priors have different amounts; max `|Δz|` = 0.003138, `TransactionID` 3177304).
-Those rows depend on the replay's actual tie order and are provenance-dependent for Milestone 6. All other rows
-are independent of the tie rule. The builder must carry an explicit order-key parameter so the rule can be set once
-the evidence arrives.
+**How much it matters [Certain by code reading plus measurement].** Tie order affects only D.1, and only when the
+`K_HIST`-th and `(K_HIST+1)`-th most recent strict priors share a `TransactionDT`. D.2, D.3 and the §C expanding count
+ignore it (strict `<`). The Step 4 B6 report records **20** such cap-boundary rows: **10 in TRAIN and 10 in VALIDATION**.
+Of the 20, **16 are value-sensitive** (the tied priors have different amounts; max `|Δz|` = 0.003138, `TransactionID`
+3177304). The TRAIN versus VALIDATION split of the 16 is not yet recorded; the Milestone 6 builder reports it.
+E5 can verify only the TRAIN-resident rows, because the topic holds TRAIN only.
+
+**Classification note.** Documenting the simulator rule in inter-service §5.3 describes the Java producer's committed
+behaviour and changes nothing the C++ engine computes. It is therefore treated as a clarification, not a serving-affecting
+change, on the same reasoning as D-2 in DEC-1. `feature_contract_version` stays `"1.8"`. This classification is mine and is
+for the project owner to confirm, because DEC-1 lists tie rules among serving-affecting changes.
+
+**Known discrepancy in committed code (not changed here).** The `ReplayPlanner` class comment says the tie-break "does not
+change any feature value". That holds for D.2, D.3 and §C, but not for D.1 at the cap boundary (the 20 rows above). A
+comment-only correction would change the blob SHA-1 recorded above; if it is made, update the reference in this section.
 
 **Consequences of each alternative.**
 
 | Alternative | Consequences |
 |---|---|
-| **Establish from E1–E3 first (recommended)** | No invented rule. Cheap if you still have the replay log. |
-| State "TransactionID ascending" now | Matches my delivered code but is unverified against what ran. If wrong, the contract and the existing topic disagree. |
-| State "CSV order" | A different guess; coincides with the other on this data but is equally unverified. |
+| **Keep narrowed (adopted)** | (a) is stated precisely from code; (b) is not asserted. Parity claims on the existing topic's cap-boundary rows wait for E5. Scratch-topic runs use (a), so their parity against the offline builder (explicit order key `(TransactionDT, numeric TransactionID)`) is claimable. |
+| Close DEC-3 now | Asserts that the existing topic follows the committed comparator, with the replay-time source hash unmatched and no live-run log. If wrong, the contract and the topic disagree on rows that change D.1. |
+| Run E5 first, then close | Verifies (b) for the TRAIN-resident rows at the cost of one read-only topic scan and an explicit approval. Still does not cover VALIDATION, which relies on (a). |
 
-**Blocks.** The named rule in D-2: yes. Revision 1.9 approval: no, if D-2′ is used. Parity claims for the 20
-D.1 cap-boundary rows and scratch-topic stream parity on them: yes. Milestone 6 work that does not touch those rows: no.
+**Blocks.** Revision 1.9 approval: no (D-2′ is generic). Milestone 6 builder: no; it takes an explicit order-key
+parameter and reports the cap-boundary rows. Parity claims for the cap-boundary rows against the existing topic: yes, until E5.
 
 ---
 
@@ -394,7 +416,7 @@ The Revision 1.5 correction addendum remains unchanged.
 | E-2 model-input boundary | **Approvable now** | The per-version input list lives in the model spec |
 | E-3a holdout switch and ledger | **Approvable now** | Split from E-3 (Appendix A3) |
 | E-4 point-in-time property tests | **Approvable now** | — |
-| D-2 | **Approvable as D-2′** (generic wording) | Named rule waits for DEC-3, which is OPEN |
+| D-2 | **Approvable as D-2′** (generic wording) | Generic wording retained. The rule for future runs is recorded in inter-service §5.3 (DEC-3 (a)); provenance of the existing topic (DEC-3 (b)) is pending E5 |
 | E-1 | **Approvable as E-1″** (Appendix A1) | `B_row` is stated PROVISIONAL; nothing in E-1″ gates on it |
 | E-3b VALIDATION-label gate | **Approvable now** | DEC-5 frozen; loading VALIDATION labels remains gated on stream parity or waiver |
 | E-5 disclosure | **Approvable** | DEC-6 placement is §E |
@@ -425,7 +447,9 @@ The Revision 1.5 correction addendum remains unchanged.
 
 > - **Historical population:** the entity's strictly-prior transactions (strict PIT, above), capped to the `K_HIST` most recent of them, where "most recent" follows the processing order `(TransactionDT, emission order)`. Transactions with equal `TransactionDT` are ordered by the order in which the replay emitted them (inter-service contract §5.3). The tie order matters only when the `K_HIST`-th and `(K_HIST+1)`-th most recent strict priors have equal `TransactionDT`; every other D.1–D.3 output is independent of the relative order of tied transactions. The replay's ordering rule for equal `TransactionDT` is stated in inter-service §5.3 once established. Offline implementations must use the same total order. `K_HIST` default **500** — **DRAFT**.
 
-Companion text for inter-service §5.3, **pending DEC-3 (OPEN)**: "The simulator orders events with equal `transaction_dt` by the rule established under DEC-3 (to be stated here when the evidence settles it). This is a simulator rule, not a Kafka property."
+Companion text for inter-service §5.3 (DEC-3 narrowed 2026-12-12; applied to `inter_service_data_contract.md`):
+
+> **Simulator tie-break (producer side).** The simulator publishes events in `(transaction_dt` ascending, numeric `transaction_id` ascending`)` order: events with equal `transaction_dt` are ordered by numeric `transaction_id` (`CsvValues::compareCanonicalIds`; ids are canonical decimal strings). This is a simulator rule, not a Kafka property, and it is not the consumer's processing key, which remains `(transaction_dt, kafka_offset)`. It applies to simulator runs made with `ReplayPlanner.java` at git commit `22d37c6e486df4cf2cc8365ec70d0caa5164114e` (git blob `70eb03909660f435cd37639617c80170dd5fbb3f`) and to later runs that keep this comparator. It does not change any D.2, D.3 or §C value; it determines D.1 only where the `K_HIST`-th and `(K_HIST+1)`-th most recent strict priors share a `transaction_dt` (20 rows on TRAIN+VALIDATION). **The order of equal-`transaction_dt` events in the existing `transaction.events` topic (TRAIN, offsets 0..295270) is not verified by this document;** verification is pending a separately approved read-only extraction (decision register DEC-3, E5).
 
 ### A3 — E-3 split
 

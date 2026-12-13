@@ -1,0 +1,14 @@
+# Direct pins for Milestone 6 (project owner, 2026-12-12). Python 3.11.7.
+# This file is NOT a full lockfile. Record `pip freeze` of the pinned environment (all transitive
+# dependencies) in requirements.lock.txt and its SHA-256 in every experiment-ledger entry.
+numpy==2.2.6
+pandas==2.3.2
+scikit-learn==1.9.0
+joblib==1.5.2
+pytest==9.0.2
+fastapi==0.135.3
+scipy==1.17.0
+narwhals==2.5.0
+threadpoolctl==3.6.0
+pydantic==2.12.5
+starlette==1.0.0
