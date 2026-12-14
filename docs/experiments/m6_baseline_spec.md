@@ -142,7 +142,7 @@ Each entry records:
 ## 9. Known limitations that apply to this baseline
 
 - **Train/serving scale difference.** TRAIN rows use expanding counts and VALIDATION rows use the frozen table. Early in TRAIN the two are on different scales (§C). The diagnostic in §5 measures this; it does not remove it.
-- **Mirror `M` and `freq_addr2`.** The committed Python mirror `M` treats a null `addr2` as an unseen value. The contract (Revision 1.8) and the C++ engine look up the `-5` placeholder. The offline builder follows the contract. Until `M` is corrected through a separate, approved change, `M` is not the reference for `freq_addr2` on rows with a null `addr2`; all other fields compared against `M` are bit-identical on the shared cases.
+- **Mirror `M` and `freq_addr2` (corrected).** Before 2026-12-13 the committed Python mirror `M` treated a null `addr2` as an unseen value, while the contract (Revision 1.8) and the C++ engine look up the `-5` placeholder. `M` was corrected in a standalone change (git blob SHA-1 of the corrected file: `5c9c70b0d65d350d534fd4356272d7de3255cbe8`). Any run record that cites `M` by the older SHA-256 `fd5ad506…4c34` refers to the pre-correction file. The offline builder always followed the contract, and its parity test against `M` now includes null-`addr2` rows.
 - **Stream parity is not yet established** for any model input. The VALIDATION-label gate in §7 depends on it.
 - **JSON negative zero and floating-point-state caveats** (feature contract §E, B3 and B1) apply unchanged.
 - **Reproducibility of the lockfile** depends on the environment in which it was frozen; the lockfile hash is the record.

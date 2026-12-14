@@ -39,11 +39,11 @@ public:
     // it follows the unseen-value path because no placeholder is
     // locked for card1.
     //
-    // addr2 has no locked null-placeholder anywhere in the contract. A
-    // nullopt here does not attempt any placeholder lookup -- it falls
-    // straight through to the "genuinely unseen" path (count treated as
-    // 0), which is already the behavior this feature defines for any
-    // unseen value. See frequency_encoding.cpp for the full note.
+    // addr2 uses its contract-defined placeholder (-5, Revision 1.8): a
+    // nullopt addr2 is looked up as -5 like any other vocabulary entry,
+    // and is counted as 0 only if the table has no -5 entry. Only card1
+    // has no placeholder. See frequency_encoding.cpp
+    // (nullPlaceholderFor) for the mapping.
     double compute(const reference_data::FrequencyTableProvider& table,
                     std::optional<std::int32_t> value) const;
 

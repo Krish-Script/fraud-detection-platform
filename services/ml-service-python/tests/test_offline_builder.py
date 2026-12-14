@@ -63,8 +63,6 @@ def test_bit_identical_to_mirror_M(rows, table, matrix):
         saw_fallback += not v.entity_amount_history_sufficient
         if rows[p].split == VALIDATION:
             for f in FREQ_FIELDS:
-                if f == "addr2" and rows[p].addr2 is None:
-                    continue  # mirror M is stale for a null addr2; see test_null_addr2_uses_placeholder_minus5
                 assert bits(c[f"freq_{f}"][p]) == bits(getattr(v, f"freq_{f}")), (p, f)
     assert saw_sufficient > 100 and saw_fallback > 50
 
@@ -188,10 +186,10 @@ def test_matrix_hash_is_stable_and_sensitive(rows, table, matrix):
 
 
 def test_null_addr2_uses_placeholder_minus5(rows, table, matrix):
-    """Contract section C (Revision 1.8) and the C++ engine map a null addr2 to the placeholder -5 and look it
-    up in the table. The committed mirror M still treats a null addr2 as unseen (count 0), so it is NOT the
-    reference for this one case. This test pins the contract/C++ behavior and records M's divergence."""
-    checked = diverged = 0
+    """Contract section C (Revision 1.8), the C++ engine and the mirror M all map a null addr2 to the
+    placeholder -5 and look it up in the table (M was corrected to do so; before that it returned count 0).
+    This test pins that behavior independently of M and also asserts M agrees on every such row."""
+    checked = disagreed = 0
     mirror = _mirror_table(table)
     enc = M.FrequencyEncodingFeature(M.FrequencyField.ADDR2)
     for p, r in enumerate(rows):
@@ -200,10 +198,10 @@ def test_null_addr2_uses_placeholder_minus5(rows, table, matrix):
         expect = (float(table.counts["addr2"].get(-5, 0)) + table.alpha) / (float(table.n_train_rows) + table.alpha * float(table.k["addr2"]))
         assert bits(matrix.columns["freq_addr2"][p]) == bits(expect)
         checked += 1
-        diverged += bits(enc.compute(mirror, None)) != bits(expect)
+        disagreed += bits(enc.compute(mirror, None)) != bits(expect)
     assert checked > 20
-    assert table.counts["addr2"].get(-5, 0) > 0
-    assert diverged == checked  # documents the mirror divergence; delete this line when M is corrected
+    assert table.counts["addr2"].get(-5, 0) > 0   # non-vacuous: the -5 entry exists, so count 0 is wrong
+    assert disagreed == 0
 
 
 def test_window_boundaries_are_inclusive_and_ties_excluded_and_match_mirror():

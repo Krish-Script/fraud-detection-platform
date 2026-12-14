@@ -32,6 +32,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 from reference.feature_reference_engine import (  # noqa: E402
     ADDR1_NULL_PLACEHOLDER,
+    ADDR2_NULL_PLACEHOLDER,
     CARD2_NULL_PLACEHOLDER,
     CARD3_NULL_PLACEHOLDER,
     CARD5_NULL_PLACEHOLDER,
@@ -53,6 +54,9 @@ DEFAULT_OUTPUT = _REPO_ROOT / "tests" / "parity" / "golden_vectors.json"
 T0 = 1_000_000
 TABLE_A_ID = "freq_table_A"
 TABLE_B_ID = "freq_table_B"
+TABLE_C_ID = "freq_table_C"
+
+ADDR2_PLACEHOLDER_COUNT_C = 100  # table C: count of addr2 == -5
 
 # k_hist_rollover scenario shape (see _scenario_k_hist_rollover)
 _KH_EXTRA_DISTINCT = 5   # distinct-dt transactions beyond K_HIST
@@ -119,8 +123,9 @@ def _make_table_a() -> FrequencyTable:
 
 
 def _make_table_b() -> FrequencyTable:
-    # addr2 counts include -1..-4 ("placeholder trap"): a null addr2 must NOT
-    # consult any placeholder, whereas a real addr2 of -1/-4 is looked up as-is.
+    # addr2 counts include -1..-4 ("placeholder trap"): a null addr2 must look up
+    # ONLY its own placeholder (-5), never another field's (-1..-4). -5 is absent
+    # here, so a null addr2 counts 0; a real addr2 of -1/-4 is looked up as-is.
     # No placeholder counts for the nullable key fields, and alpha != 1.
     return FrequencyTable(
         frequency_table_version="freq_parity_B_v1",
@@ -135,8 +140,26 @@ def _make_table_b() -> FrequencyTable:
     )
 
 
+def _make_table_c() -> FrequencyTable:
+    # addr2 table CONTAINS the contract placeholder -5 (count 100) plus a -4 trap
+    # (count 20): null addr2 must resolve to the -5 entry, not to 0 and not to -4.
+    # Every nullable field's placeholder is present too. alpha == 1.0, N == 1000;
+    # each field's counts sum to N.
+    return FrequencyTable(
+        frequency_table_version="freq_parity_C_v1",
+        n_train_rows=1000,
+        alpha=1.0,
+        card1=_field({1000: 500, 1001: 300, 1002: 200}),
+        card2=_field({100: 500, 101: 400, -1: 100}),
+        card3=_field({150: 900, 185: 90, -2: 10}),
+        card5=_field({226: 800, 224: 150, -3: 50}),
+        addr1=_field({300: 600, 310: 300, -4: 100}),
+        addr2=_field({87: 800, 60: 80, -5: ADDR2_PLACEHOLDER_COUNT_C, -4: 20}),
+    )
+
+
 def build_frequency_tables() -> Dict[str, FrequencyTable]:
-    return {TABLE_A_ID: _make_table_a(), TABLE_B_ID: _make_table_b()}
+    return {TABLE_A_ID: _make_table_a(), TABLE_B_ID: _make_table_b(), TABLE_C_ID: _make_table_c()}
 
 
 # ----------------------------------------------------------------------------
@@ -391,8 +414,8 @@ def _scenario_k_hist_rollover() -> Scenario:
 def _scenario_frequency_edge_cases() -> Scenario:
     b = _ScenarioBuilder(
         "frequency_edge_cases",
-        "Table A: all-seen, all-unseen, null addr2 (no placeholder -> count 0), and each nullable "
-        "field's placeholder routing (present vs absent in the table).",
+        "Table A: all-seen, all-unseen, null addr2 (placeholder -5 absent from the table -> count 0), "
+        "and each nullable field's placeholder routing (present vs absent in the table).",
         ["unseen_frequency_values", "missing_addr2", "null_entity_key_components"],
         TABLE_A_ID,
     )
@@ -410,8 +433,9 @@ def _scenario_frequency_edge_cases() -> Scenario:
 def _scenario_frequency_addr2_placeholder_trap() -> Scenario:
     b = _ScenarioBuilder(
         "frequency_addr2_placeholder_trap",
-        "Table B (alpha=0.5, addr2 table contains -1..-4): null addr2 must give count 0 (no placeholder "
-        "lookup); a real addr2 of -1 or -4 is looked up as-is; null key fields hit absent placeholders.",
+        "Table B (alpha=0.5, addr2 table contains -1..-4 but not -5): null addr2 must give count 0 (its "
+        "placeholder -5 is absent; it must NOT fall back to -1..-4); a real addr2 of -1 or -4 is looked "
+        "up as-is; null key fields hit absent placeholders.",
         ["missing_addr2", "unseen_frequency_values", "null_entity_key_components"],
         TABLE_B_ID,
     )
@@ -420,6 +444,24 @@ def _scenario_frequency_addr2_placeholder_trap() -> Scenario:
     b.add(T0 + 20, 12.0, addr2=-4)
     b.add(T0 + 30, 13.0, card2=None, card3=None, card5=None, addr1=None)
     b.add(T0 + 40, 14.0, addr2=60)
+    return b.build()
+
+
+def _scenario_frequency_addr2_null_placeholder_lookup() -> Scenario:
+    b = _ScenarioBuilder(
+        "frequency_addr2_null_placeholder_lookup",
+        "Table C (alpha=1.0, addr2 table contains the contract placeholder -5 with count 100, plus a -4 "
+        "trap with count 20): a null addr2 is looked up as -5 and therefore equals a real addr2 of -5; "
+        "a real -4 is looked up as-is; a normal value is unaffected; all four nullable key fields null "
+        "(present placeholders) together with a null addr2. (feature_contract.md Section C, Revision 1.8)",
+        ["missing_addr2", "null_entity_key_components"],
+        TABLE_C_ID,
+    )
+    b.add(T0 + 0, 10.0, addr2=None)
+    b.add(T0 + 10, 11.0, addr2=-5)
+    b.add(T0 + 20, 12.0, addr2=-4)
+    b.add(T0 + 30, 13.0)
+    b.add(T0 + 40, 14.0, card2=None, card3=None, card5=None, addr1=None, addr2=None)
     return b.build()
 
 
@@ -439,6 +481,7 @@ def build_scenarios() -> List[Scenario]:
         _scenario_k_hist_rollover(),
         _scenario_frequency_edge_cases(),
         _scenario_frequency_addr2_placeholder_trap(),
+        _scenario_frequency_addr2_null_placeholder_lookup(),
     ]
 
 
@@ -456,6 +499,10 @@ def _fa(count: int, k: int) -> float:  # table A: N=1000, alpha=1.0
 
 def _fb(count: int, k: int) -> float:  # table B: N=2000, alpha=0.5
     return _freq(count, 2000, 0.5, k)
+
+
+def _fc(count: int, k: int) -> float:  # table C: N=1000, alpha=1.0
+    return _freq(count, 1000, 1.0, k)
 
 
 _NO_PRIOR: Dict[str, Any] = {
@@ -608,6 +655,20 @@ def _static_hand_checks() -> Dict[Tuple[str, int], Dict[str, Any]]:
     put(s, 4, entity_key_has_missing_component=True, freq_card2=_fb(0, 3),
         freq_card3=_fb(0, 2), freq_card5=_fb(0, 2), freq_addr1=_fb(0, 3))
     put(s, 5, frequency_table_version="freq_parity_B_v1", freq_addr2=_fb(100, 6))
+
+    # frequency_addr2_null_placeholder_lookup (table C: N=1000, alpha=1.0; K=3 except addr2 K=4)
+    # value = (count + 1) / (1000 + K), derived by hand from the table literals in _make_table_c.
+    s = "frequency_addr2_null_placeholder_lookup"
+    put(s, 1, frequency_table_version="freq_parity_C_v1",
+        freq_card1=_fc(500, 3), freq_card2=_fc(500, 3), freq_card3=_fc(900, 3),
+        freq_card5=_fc(800, 3), freq_addr1=_fc(600, 3),
+        freq_addr2=101.0 / 1004.0)            # null addr2 -> count(-5) = 100
+    put(s, 2, freq_addr2=101.0 / 1004.0)      # real -5: same entry, same value
+    put(s, 3, freq_addr2=21.0 / 1004.0)       # real -4: count 20 (null must not have used this)
+    put(s, 4, freq_addr2=801.0 / 1004.0)      # real 87: count 800
+    put(s, 5, entity_key_has_missing_component=True,
+        freq_card2=101.0 / 1003.0, freq_card3=11.0 / 1003.0, freq_card5=51.0 / 1003.0,
+        freq_addr1=101.0 / 1003.0, freq_addr2=101.0 / 1004.0)
     return h
 
 

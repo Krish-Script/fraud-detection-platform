@@ -275,6 +275,119 @@
           ]
         }
       }
+    },
+    "freq_table_C": {
+      "frequency_table_version": "freq_parity_C_v1",
+      "n_train_rows": 1000,
+      "alpha": 1.0,
+      "fields": {
+        "card1": {
+          "k": 3,
+          "counts": [
+            [
+              1000,
+              500
+            ],
+            [
+              1001,
+              300
+            ],
+            [
+              1002,
+              200
+            ]
+          ]
+        },
+        "card2": {
+          "k": 3,
+          "counts": [
+            [
+              -1,
+              100
+            ],
+            [
+              100,
+              500
+            ],
+            [
+              101,
+              400
+            ]
+          ]
+        },
+        "card3": {
+          "k": 3,
+          "counts": [
+            [
+              -2,
+              10
+            ],
+            [
+              150,
+              900
+            ],
+            [
+              185,
+              90
+            ]
+          ]
+        },
+        "card5": {
+          "k": 3,
+          "counts": [
+            [
+              -3,
+              50
+            ],
+            [
+              224,
+              150
+            ],
+            [
+              226,
+              800
+            ]
+          ]
+        },
+        "addr1": {
+          "k": 3,
+          "counts": [
+            [
+              -4,
+              100
+            ],
+            [
+              300,
+              600
+            ],
+            [
+              310,
+              300
+            ]
+          ]
+        },
+        "addr2": {
+          "k": 4,
+          "counts": [
+            [
+              -5,
+              100
+            ],
+            [
+              -4,
+              20
+            ],
+            [
+              60,
+              80
+            ],
+            [
+              87,
+              800
+            ]
+          ]
+        }
+      }
     }
   },
   "scenarios": [
@@ -18263,7 +18376,7 @@
     },
     {
       "name": "frequency_edge_cases",
-      "description": "Table A: all-seen, all-unseen, null addr2 (no placeholder -> count 0), and each nullable field's placeholder routing (present vs absent in the table).",
+      "description": "Table A: all-seen, all-unseen, null addr2 (placeholder -5 absent from the table -> count 0), and each nullable field's placeholder routing (present vs absent in the table).",
       "covers": [
         "unseen_frequency_values",
         "missing_addr2",
@@ -18523,7 +18636,7 @@
     },
     {
       "name": "frequency_addr2_placeholder_trap",
-      "description": "Table B (alpha=0.5, addr2 table contains -1..-4): null addr2 must give count 0 (no placeholder lookup); a real addr2 of -1 or -4 is looked up as-is; null key fields hit absent placeholders.",
+      "description": "Table B (alpha=0.5, addr2 table contains -1..-4 but not -5): null addr2 must give count 0 (its placeholder -5 is absent; it must NOT fall back to -1..-4); a real addr2 of -1 or -4 is looked up as-is; null key fields hit absent placeholders.",
       "covers": [
         "missing_addr2",
         "unseen_frequency_values",
@@ -18684,6 +18797,172 @@
             "freq_addr2": 0.05017473789316026,
             "amount_zscore_vs_entity_history": 3.6742346141747673,
             "entity_amount_history_sufficient": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "frequency_addr2_null_placeholder_lookup",
+      "description": "Table C (alpha=1.0, addr2 table contains the contract placeholder -5 with count 100, plus a -4 trap with count 20): a null addr2 is looked up as -5 and therefore equals a real addr2 of -5; a real -4 is looked up as-is; a normal value is unaffected; all four nullable key fields null (present placeholders) together with a null addr2. (feature_contract.md Section C, Revision 1.8)",
+      "covers": [
+        "missing_addr2",
+        "null_entity_key_components"
+      ],
+      "frequency_table_id": "freq_table_C",
+      "transactions": [
+        {
+          "input": {
+            "transaction_id": "frequency_addr2_null_placeholder_lookup-0001",
+            "transaction_dt": 1000000,
+            "transaction_amt": 10.0,
+            "card1": 1000,
+            "card2": 100,
+            "card3": 150,
+            "card5": 226,
+            "addr1": 300,
+            "addr2": null
+          },
+          "expected": {
+            "transaction_id": "frequency_addr2_null_placeholder_lookup-0001",
+            "transaction_dt": 1000000,
+            "entity_key_has_missing_component": false,
+            "txn_count_1h": 0,
+            "txn_count_24h": 0,
+            "entity_has_prior_txn": false,
+            "time_since_entity_last_txn_seconds": -1,
+            "frequency_table_version": "freq_parity_C_v1",
+            "freq_card1": 0.4995014955134596,
+            "freq_card2": 0.4995014955134596,
+            "freq_card3": 0.8983050847457628,
+            "freq_card5": 0.7986041874376869,
+            "freq_addr1": 0.5992023928215354,
+            "freq_addr2": 0.10059760956175298,
+            "amount_zscore_vs_entity_history": 0.0,
+            "entity_amount_history_sufficient": false
+          }
+        },
+        {
+          "input": {
+            "transaction_id": "frequency_addr2_null_placeholder_lookup-0002",
+            "transaction_dt": 1000010,
+            "transaction_amt": 11.0,
+            "card1": 1000,
+            "card2": 100,
+            "card3": 150,
+            "card5": 226,
+            "addr1": 300,
+            "addr2": -5
+          },
+          "expected": {
+            "transaction_id": "frequency_addr2_null_placeholder_lookup-0002",
+            "transaction_dt": 1000010,
+            "entity_key_has_missing_component": false,
+            "txn_count_1h": 1,
+            "txn_count_24h": 1,
+            "entity_has_prior_txn": true,
+            "time_since_entity_last_txn_seconds": 10,
+            "frequency_table_version": "freq_parity_C_v1",
+            "freq_card1": 0.4995014955134596,
+            "freq_card2": 0.4995014955134596,
+            "freq_card3": 0.8983050847457628,
+            "freq_card5": 0.7986041874376869,
+            "freq_addr1": 0.5992023928215354,
+            "freq_addr2": 0.10059760956175298,
+            "amount_zscore_vs_entity_history": 0.0,
+            "entity_amount_history_sufficient": false
+          }
+        },
+        {
+          "input": {
+            "transaction_id": "frequency_addr2_null_placeholder_lookup-0003",
+            "transaction_dt": 1000020,
+            "transaction_amt": 12.0,
+            "card1": 1000,
+            "card2": 100,
+            "card3": 150,
+            "card5": 226,
+            "addr1": 300,
+            "addr2": -4
+          },
+          "expected": {
+            "transaction_id": "frequency_addr2_null_placeholder_lookup-0003",
+            "transaction_dt": 1000020,
+            "entity_key_has_missing_component": false,
+            "txn_count_1h": 2,
+            "txn_count_24h": 2,
+            "entity_has_prior_txn": true,
+            "time_since_entity_last_txn_seconds": 10,
+            "frequency_table_version": "freq_parity_C_v1",
+            "freq_card1": 0.4995014955134596,
+            "freq_card2": 0.4995014955134596,
+            "freq_card3": 0.8983050847457628,
+            "freq_card5": 0.7986041874376869,
+            "freq_addr1": 0.5992023928215354,
+            "freq_addr2": 0.02091633466135458,
+            "amount_zscore_vs_entity_history": 3.0,
+            "entity_amount_history_sufficient": true
+          }
+        },
+        {
+          "input": {
+            "transaction_id": "frequency_addr2_null_placeholder_lookup-0004",
+            "transaction_dt": 1000030,
+            "transaction_amt": 13.0,
+            "card1": 1000,
+            "card2": 100,
+            "card3": 150,
+            "card5": 226,
+            "addr1": 300,
+            "addr2": 87
+          },
+          "expected": {
+            "transaction_id": "frequency_addr2_null_placeholder_lookup-0004",
+            "transaction_dt": 1000030,
+            "entity_key_has_missing_component": false,
+            "txn_count_1h": 3,
+            "txn_count_24h": 3,
+            "entity_has_prior_txn": true,
+            "time_since_entity_last_txn_seconds": 10,
+            "frequency_table_version": "freq_parity_C_v1",
+            "freq_card1": 0.4995014955134596,
+            "freq_card2": 0.4995014955134596,
+            "freq_card3": 0.8983050847457628,
+            "freq_card5": 0.7986041874376869,
+            "freq_addr1": 0.5992023928215354,
+            "freq_addr2": 0.797808764940239,
+            "amount_zscore_vs_entity_history": 2.449489742783178,
+            "entity_amount_history_sufficient": true
+          }
+        },
+        {
+          "input": {
+            "transaction_id": "frequency_addr2_null_placeholder_lookup-0005",
+            "transaction_dt": 1000040,
+            "transaction_amt": 14.0,
+            "card1": 1000,
+            "card2": null,
+            "card3": null,
+            "card5": null,
+            "addr1": null,
+            "addr2": null
+          },
+          "expected": {
+            "transaction_id": "frequency_addr2_null_placeholder_lookup-0005",
+            "transaction_dt": 1000040,
+            "entity_key_has_missing_component": true,
+            "txn_count_1h": 0,
+            "txn_count_24h": 0,
+            "entity_has_prior_txn": false,
+            "time_since_entity_last_txn_seconds": -1,
+            "frequency_table_version": "freq_parity_C_v1",
+            "freq_card1": 0.4995014955134596,
+            "freq_card2": 0.10069790628115653,
+            "freq_card3": 0.010967098703888335,
+            "freq_card5": 0.05084745762711865,
+            "freq_addr1": 0.10069790628115653,
+            "freq_addr2": 0.10059760956175298,
+            "amount_zscore_vs_entity_history": 0.0,
+            "entity_amount_history_sufficient": false
           }
         }
       ]

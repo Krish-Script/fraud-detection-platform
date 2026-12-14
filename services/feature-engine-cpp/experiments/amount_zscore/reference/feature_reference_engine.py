@@ -29,6 +29,7 @@ from typing import Deque, Dict, List, Mapping, NamedTuple, Optional, Sequence
 
 __all__ = [
     "ADDR1_NULL_PLACEHOLDER",
+    "ADDR2_NULL_PLACEHOLDER",
     "CARD2_NULL_PLACEHOLDER",
     "CARD3_NULL_PLACEHOLDER",
     "CARD5_NULL_PLACEHOLDER",
@@ -66,6 +67,9 @@ CARD2_NULL_PLACEHOLDER = -1
 CARD3_NULL_PLACEHOLDER = -2
 CARD5_NULL_PLACEHOLDER = -3
 ADDR1_NULL_PLACEHOLDER = -4
+# addr2 placeholder: frequency encoding ONLY (feature_contract.md Section C, Revision 1.8).
+# It is not part of the composite entity key (build_proxy_entity_key never uses it).
+ADDR2_NULL_PLACEHOLDER = -5
 
 MAX_RETAINED_WINDOW_SECONDS = 86400  # EntityHistoryManager::kMaxRetainedWindowSeconds
 K_HIST = 500                         # EntityAmountHistory::kHist
@@ -465,13 +469,16 @@ def _null_placeholder_for(field_: FrequencyField) -> Optional[int]:
         return CARD5_NULL_PLACEHOLDER
     if field_ is FrequencyField.ADDR1:
         return ADDR1_NULL_PLACEHOLDER
-    return None  # CARD1, ADDR2: no locked placeholder
+    if field_ is FrequencyField.ADDR2:
+        return ADDR2_NULL_PLACEHOLDER
+    return None  # CARD1 only: required/non-null, no placeholder
 
 
 class FrequencyEncodingFeature:
     """(count(v) + alpha) / (N + alpha * K). A None value routes to the field's
-    locked placeholder (card2/card3/card5/addr1); card1/addr2 have none, so None
-    means count = 0 (the 'unseen' path, no table lookup at all)."""
+    locked placeholder (card2 -1, card3 -2, card5 -3, addr1 -4, addr2 -5) and the
+    count is looked up like any other vocabulary entry (count 0 if the table has no
+    such entry). card1 has no placeholder, so None means count = 0 without a lookup."""
 
     def __init__(self, field_: FrequencyField) -> None:
         self._field = field_
