@@ -79,7 +79,7 @@ All inputs are fields of `feature.vector` (inter-service contract §2). Nothing 
 - **Frozen table:** loaded only with its SHA-256 pin. The artifact is `freq-c1.8-a1-dd3be4cac0ce` and its digest is recorded in the ledger.
 - **`K_HIST`:** 500 (DRAFT, unchanged). **`α`:** 1.0 (DRAFT, unchanged; taken from the frozen table).
 - **Windowing:** rows outside TRAIN+VALIDATION are counted by `TransactionDT` and dropped without parsing or retaining any other field.
-- **Distribution diagnostic (C-2):** before the model is described as validated, the label-free percentile description of expanding-count values (TRAIN, by tenth) against frozen-table values (VALIDATION) is recorded. It is descriptive; nothing is tuned against it.
+- **Distribution diagnostic (C-2):** before the model is described as validated, `python -m features.frequency_diagnostic` records, label-free, the percentiles 1, 5, 25, 50, 75, 95 and 99 (`numpy.percentile`, linear, NaN excluded and counted) of each of the six `freq_*` columns for the ten equal-count tenths of TRAIN (rows in processing order; row `i` of `n` goes to tenth `⌊10i/n⌋`; these are expanding-count values) against the same percentiles over all VALIDATION rows (frozen-table values). It is descriptive; nothing is tuned against it. Its output file is created exclusively and carries the `matrix_sha256` it was computed from.
 
 ## 6. Model
 
@@ -114,11 +114,11 @@ random sample of at most 200,000 rows and TRAIN has 295,270.
 
 ## 7. Fit and evaluation protocol (DEC-5)
 
-1. **Allowed now:** build TRAIN and VALIDATION features without labels; load TRAIN labels; fit on TRAIN.
+1. **Allowed now:** build TRAIN and VALIDATION features without labels; load TRAIN labels; fit on TRAIN. `training/train_baseline.py` does the fit. It imports only `load_train_labels`, computes no metric, refuses to run if the environment differs from the lockfile or the matrix differs from its builder report, and writes the model under `models/<run_id>/` (gitignored) and one ledger entry with `evaluation: null`.
 2. **TRAIN-only metrics** (in-sample) may be recorded for debugging. They are not evidence of generalization and are not cited as results.
 3. **VALIDATION labels** are loaded only through `features.label_gate.load_validation_labels`, which requires a gate record: a JSON object with `"gate": "stream_parity"` and either `"status": "passed"` with the `"ledger_entry"` that recorded the pass, or `"status": "waiver"` with a non-empty `"reason"`. Without it, no VALIDATION label is read.
-4. **Evaluation (only after step 3):** average precision (PR-AUC) against the VALIDATION positive rate, and ROC-AUC. No threshold. The SHA-256 of the VALIDATION prediction vector is recorded.
-5. **Every VALIDATION evaluation**, including diagnostics and ablations, is a ledger entry with its full configuration, so repeated use is countable and the optimistic bias from reusing VALIDATION is acknowledged (methodology lock 7).
+4. **Evaluation (only after step 3):** average precision (PR-AUC) against the VALIDATION positive rate, and ROC-AUC. No threshold. The SHA-256 of the VALIDATION prediction vector is recorded. `training/evaluate.py` is the only code that reads VALIDATION labels. It verifies the model, vocabulary, matrix, builder report and lockfile against the fit's ledger entry, computes and hashes the predictions, and only then asks the label gate for labels. It also reports the predefined segments of feature contract §F (`amount_bucket`, four fixed buckets; `identity_info_present`), each with `n` and `n_fraud`; a cell with fewer than `MIN_FRAUD_PER_CELL` = 30 fraud rows is reported and marked not interpretable. No segment-level decision is made.
+5. **Every VALIDATION evaluation**, including diagnostics and ablations, is a ledger entry with its full configuration, so repeated use is countable and the optimistic bias from reusing VALIDATION is acknowledged (methodology lock 7). Each evaluation is a new ledger file that references the fit entry and carries its ordinal among the evaluation entries in the ledger directory; the fit entry is never edited.
 6. **FINAL HOLDOUT** is never loaded. There is no code path for its labels or rows in this milestone.
 7. The `0.0958` PR-AUC figure and its `0.0384` baseline keep the caveat in feature contract §C and are not cited without it.
 

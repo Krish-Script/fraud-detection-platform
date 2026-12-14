@@ -189,10 +189,12 @@ Of the 20, **16 are value-sensitive** (the tied priors have different amounts; m
 3177304). The TRAIN versus VALIDATION split of the 16 is not yet recorded; the Milestone 6 builder reports it.
 E5 can verify only the TRAIN-resident rows, because the topic holds TRAIN only.
 
-**Classification note.** Documenting the simulator rule in inter-service §5.3 describes the Java producer's committed
-behaviour and changes nothing the C++ engine computes. It is therefore treated as a clarification, not a serving-affecting
-change, on the same reasoning as D-2 in DEC-1. `feature_contract_version` stays `"1.8"`. This classification is mine and is
-for the project owner to confirm, because DEC-1 lists tie rules among serving-affecting changes.
+**Classification note (confirmed 2026-12-13).** The simulator tie-break text in inter-service §5.3 documents the
+committed Java producer rule (`(TransactionDT asc, numeric TransactionID asc)`), which can affect D.1 feature values at
+cap boundaries; its effects are therefore not characterized as non-serving. Provenance of the existing
+`transaction.events` topic remains unverified pending separately approved E5. This documentation clarification does not
+itself change the C++ serving implementation or authorize a `feature_contract_version` bump; `"1.8"` is retained unless
+a separately approved serving-contract change requires otherwise.
 
 **Known discrepancy in committed code (not changed here).** The `ReplayPlanner` class comment says the tie-break "does not
 change any feature value". That holds for D.2, D.3 and §C, but not for D.1 at the cap boundary (the 20 rows above). A
