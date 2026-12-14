@@ -1,0 +1,269 @@
+{
+  "algorithm": "sklearn.ensemble.HistGradientBoostingClassifier",
+  "card4_vocabulary_sha256": "e4f44697d3dbcd980b67bf7eeec0b7699ec803a7577586e03a8584f1c3d5cdfd",
+  "card4_vocabulary_size": 4,
+  "created_utc": "2026-12-14T14:59:32.107493+00:00",
+  "dataset": {
+    "identity_csv_sha256": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c",
+    "rows": {
+      "outside_window_not_retained": 147635,
+      "train": 295270,
+      "validation": 147635
+    },
+    "train_window_dt": [
+      86400,
+      7306520
+    ],
+    "transactions_csv_sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+    "validation_window_dt": [
+      7306535,
+      11246605
+    ]
+  },
+  "environment": {
+    "direct_pins_installed": {
+      "fastapi": "0.135.3",
+      "joblib": "1.5.2",
+      "narwhals": "2.5.0",
+      "numpy": "2.2.6",
+      "pandas": "2.3.2",
+      "pydantic": "2.12.5",
+      "pytest": "9.0.2",
+      "scikit-learn": "1.9.0",
+      "scipy": "1.17.0",
+      "starlette": "1.0.0",
+      "threadpoolctl": "3.6.0"
+    },
+    "expected_python": "3.11.7",
+    "lockfile_pinned_packages": 26,
+    "lockfile_sha256_lf_normalized": "5afd1b44364d6c23edb536f43ef17d673f14248a015532c6843a4e787913653c",
+    "lockfile_sha256_raw_bytes": "5afd1b44364d6c23edb536f43ef17d673f14248a015532c6843a4e787913653c",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.7",
+    "threadpools": [
+      {
+        "internal_api": "openblas",
+        "num_threads": 12,
+        "version": "0.3.29"
+      },
+      {
+        "internal_api": "openmp",
+        "num_threads": 12,
+        "version": null
+      },
+      {
+        "internal_api": "openblas",
+        "num_threads": 12,
+        "version": "0.3.30"
+      }
+    ]
+  },
+  "evaluation": null,
+  "feature_contract_document_commit": "22d76b71ff0bde7cfe375d56c080b9ed089a6947",
+  "feature_contract_version": "1.8",
+  "features": {
+    "alpha": 1.0,
+    "builder_git_commit": "5c8c0bd860b19130d9e31f68ece126151097425b",
+    "builder_report_sha256": "01d5bb5a99db17ee03071af6b4fe51d801ffcc6d71e01c63f9a2249cf129c07f",
+    "diagnostics": {
+      "alpha": 1.0,
+      "cap_boundary_rows": [
+        {
+          "split": "TRAIN",
+          "transaction_id": "3078652",
+          "value_sensitive": true
+        },
+        {
+          "split": "TRAIN",
+          "transaction_id": "3097200",
+          "value_sensitive": true
+        },
+        {
+          "split": "TRAIN",
+          "transaction_id": "3110555",
+          "value_sensitive": true
+        },
+        {
+          "split": "TRAIN",
+          "transaction_id": "3142280",
+          "value_sensitive": true
+        },
+        {
+          "split": "TRAIN",
+          "transaction_id": "3147773",
+          "value_sensitive": true
+        },
+        {
+          "split": "TRAIN",
+          "transaction_id": "3168425",
+          "value_sensitive": true
+        },
+        {
+          "split": "TRAIN",
+          "transaction_id": "3177304",
+          "value_sensitive": true
+        },
+        {
+          "split": "TRAIN",
+          "transaction_id": "3202774",
+          "value_sensitive": true
+        },
+        {
+          "split": "TRAIN",
+          "transaction_id": "3224549",
+          "value_sensitive": true
+        },
+        {
+          "split": "TRAIN",
+          "transaction_id": "3253106",
+          "value_sensitive": true
+        },
+        {
+          "split": "VALIDATION",
+          "transaction_id": "3293164",
+          "value_sensitive": true
+        },
+        {
+          "split": "VALIDATION",
+          "transaction_id": "3318115",
+          "value_sensitive": true
+        },
+        {
+          "split": "VALIDATION",
+          "transaction_id": "3327103",
+          "value_sensitive": false
+        },
+        {
+          "split": "VALIDATION",
+          "transaction_id": "3334905",
+          "value_sensitive": true
+        },
+        {
+          "split": "VALIDATION",
+          "transaction_id": "3350075",
+          "value_sensitive": true
+        },
+        {
+          "split": "VALIDATION",
+          "transaction_id": "3365350",
+          "value_sensitive": false
+        },
+        {
+          "split": "VALIDATION",
+          "transaction_id": "3404797",
+          "value_sensitive": true
+        },
+        {
+          "split": "VALIDATION",
+          "transaction_id": "3411578",
+          "value_sensitive": false
+        },
+        {
+          "split": "VALIDATION",
+          "transaction_id": "3412030",
+          "value_sensitive": false
+        },
+        {
+          "split": "VALIDATION",
+          "transaction_id": "3421337",
+          "value_sensitive": true
+        }
+      ],
+      "cap_boundary_rows_total": 20,
+      "cap_boundary_rows_train": 10,
+      "cap_boundary_rows_validation": 10,
+      "cap_boundary_value_sensitive_total": 16,
+      "cap_boundary_value_sensitive_train": 10,
+      "cap_boundary_value_sensitive_validation": 6,
+      "k_hist": 500,
+      "n_rows": 442905,
+      "n_train": 295270,
+      "n_validation": 147635,
+      "zero_prior_train_rows_nan_freq": 1
+    },
+    "frequency_table_sha256": "809ad0ef58cfc314284d692867ef24f4237b93d948da7a5a43b22c6f917b28bd",
+    "frequency_table_version": "freq-c1.8-a1-dd3be4cac0ce",
+    "k_hist": 500,
+    "matrix_file_sha256": "c3c62743707da42a30eb2961ea5062f231a41fb8c2b12f98f4d82caa4144ac41",
+    "matrix_sha256": "4e625c3f07fecd4b8d8804c7e5c49bc9e320610175e51fbd1373ebcd9c4629aa",
+    "order_key": "dt_id"
+  },
+  "fit_code_git_commit": "21ac3fee4dcc57160383a08e5837780df1a4b1e7",
+  "hyperparameters": {
+    "categorical_features": [
+      "card4"
+    ],
+    "class_weight": null,
+    "early_stopping": false,
+    "interaction_cst": null,
+    "l2_regularization": 0.0,
+    "learning_rate": 0.1,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 100,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 20,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 42,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "kind": "m6_baseline_fit",
+  "label_events": {
+    "final_holdout": {
+      "code_path_exists": false,
+      "loaded": false
+    },
+    "train_labels": {
+      "loaded_utc": "2026-12-14T14:59:28.116910+00:00",
+      "positives": 9894,
+      "rows": 295270,
+      "source_csv_sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642"
+    },
+    "validation_labels": {
+      "loaded": false
+    }
+  },
+  "model": {
+    "card4_vocabulary_file": "fit-20261214T145932Z-4e625c3f/card4_vocabulary.json",
+    "card4_vocabulary_file_sha256": "067011e197530f99557a8e93468a853e9efb4eea8764c7075ca09eff82b5873e",
+    "file": "fit-20261214T145932Z-4e625c3f/model.joblib",
+    "sha256": "966bede5e7f89d05f9e8cf95d8e5fcce7895f982de6c599ab62ef48420ea1a36"
+  },
+  "model_inputs": [
+    "freq_card1",
+    "freq_card2",
+    "freq_card3",
+    "freq_card5",
+    "freq_addr1",
+    "freq_addr2",
+    "transaction_amt",
+    "card4",
+    "identity_info_present",
+    "entity_key_has_missing_component",
+    "amount_zscore_vs_entity_history",
+    "entity_amount_history_sufficient",
+    "txn_count_1h",
+    "txn_count_24h",
+    "entity_has_prior_txn",
+    "time_since_entity_last_txn_seconds"
+  ],
+  "preprocessing": {
+    "booleans": "int8 0/1",
+    "builder": "features.model_input.build_model_frame",
+    "card4": "sorted exact non-null TRAIN strings -> codes 0..m-1; null and unseen -> NaN; categorical_features=['card4']",
+    "freq_nan": "native missing-value handling; NaN only for TRAIN rows with no strictly-prior TRAIN row",
+    "scaling": "none",
+    "time_since_entity_last_txn_seconds": "-1 sentinel kept"
+  },
+  "run_id": "fit-20261214T145932Z-4e625c3f",
+  "scikit_learn_version": "1.9.0",
+  "seed": 42,
+  "spec": "docs/experiments/m6_baseline_spec.md"
+}
