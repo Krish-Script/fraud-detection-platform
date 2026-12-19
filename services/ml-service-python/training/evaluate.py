@@ -94,7 +94,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--lockfile", type=Path, required=True)
     ap.add_argument("--expected-python", default="3.11.7")
     ap.add_argument("--model-dir", type=Path, required=True, help="the --model-dir used by train_baseline")
-    ap.add_argument("--ledger-dir", type=Path, required=True)
+    ap.add_argument("--ledger-dir", type=Path, required=True,
+                    help="ledger directory: holds the parity entry a 'passed' gate record names, and receives "
+                         "the new evaluation entry")
     a = ap.parse_args(argv)
 
     problems = check_environment(a.lockfile, a.expected_python)
@@ -134,7 +136,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     prediction_sha256 = hashlib.sha256(np.ascontiguousarray(proba, dtype="<f8").tobytes()).hexdigest()
 
     try:
-        labels = load_validation_labels(a.transactions, gate_record_path=a.gate_record)
+        labels = load_validation_labels(a.transactions, gate_record_path=a.gate_record, ledger_dir=a.ledger_dir,
+                                        expected_matrix_sha256=report["matrix_sha256"])
     except LabelGateError as e:
         print(f"REFUSED by the DEC-5 gate: {e}", file=sys.stderr)
         return 3

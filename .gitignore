@@ -68,6 +68,8 @@ feature-engine-cpp-zscore-exp/**/__pycache__/
 
 #Kafka build output
 build-kafka/
+# M6 stream-parity engine build (fresh, audited; see docs/validation/m6_engine_build_record.md)
+build-parity/
 
 # Generated frequency-table artifacts
 /experiments/frequency_table_artifacts/

@@ -291,6 +291,47 @@ def test_evaluate_with_waiver_writes_a_countable_ledger_entry(built, tmp_path, l
     assert ords == [1, 2]
 
 
+def passed_gate(tmp_path, led, matrix_sha, **entry_over):
+    led.mkdir(exist_ok=True)
+    doc = {"kind": "m6_stream_parity", "status": "passed", "matrix_sha256": matrix_sha}
+    doc.update(entry_over)
+    entry = led / "parity-t01.json"
+    entry.write_text(json.dumps(doc), encoding="utf-8")
+    return gate_file(tmp_path, {"gate": "stream_parity", "status": "passed", "ledger_entry": "parity-t01",
+                                "ledger_entry_sha256_lf": ledger.sha256_file_lf_normalized(entry)})
+
+
+def test_evaluate_accepts_a_verified_parity_pass_and_records_the_gate(built, tmp_path, label_reads):
+    led, models, entry_path, e = fit(built, tmp_path)
+    gate = passed_gate(tmp_path, led, built["msha"])
+    label_reads.clear()
+    assert evaluate.main(eval_args(built, entry_path, gate, led)) == 0
+    assert label_reads == [(VALIDATION_DT_MIN, VALIDATION_DT_MAX)]
+    (ev_path,) = sorted(led.glob("eval-*.json"))
+    ev = json.loads(ev_path.read_text(encoding="utf-8"))
+    assert ev["gate"]["record"]["ledger_entry"] == "parity-t01"
+    assert ev["gate"]["record"]["ledger_entry_sha256_lf"] == ledger.sha256_file_lf_normalized(led / "parity-t01.json")
+
+
+@pytest.mark.parametrize("entry_over", [{"status": "failed"}, {"matrix_sha256": "cd" * 32}, {"kind": "m6_baseline_fit"}])
+def test_evaluate_refuses_an_unverifiable_parity_pass_before_any_label_read(built, tmp_path, label_reads, entry_over):
+    led, models, entry_path, e = fit(built, tmp_path)
+    gate = passed_gate(tmp_path, led, built["msha"], **entry_over)
+    label_reads.clear()
+    assert evaluate.main(eval_args(built, entry_path, gate, led)) == 3
+    assert label_reads == [] and not list(led.glob("eval-*.json"))
+
+
+def test_evaluate_refuses_a_parity_entry_edited_after_the_gate(built, tmp_path, label_reads):
+    led, models, entry_path, e = fit(built, tmp_path)
+    gate = passed_gate(tmp_path, led, built["msha"])
+    p = led / "parity-t01.json"
+    p.write_text(p.read_text(encoding="utf-8") + " ", encoding="utf-8")
+    label_reads.clear()
+    assert evaluate.main(eval_args(built, entry_path, gate, led)) == 3
+    assert label_reads == []
+
+
 def test_evaluate_aborts_on_tampered_model_or_wrong_matrix(built, tmp_path):
     led, models, entry_path, e = fit(built, tmp_path)
     gate = gate_file(tmp_path, {"gate": "stream_parity", "status": "waiver", "reason": "synthetic test waiver"})
