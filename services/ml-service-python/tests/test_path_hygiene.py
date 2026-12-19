@@ -12,6 +12,7 @@ from features import path_hygiene as ph
 @pytest.mark.parametrize("text", [
     "C:\\Users\\someone\\x.csv", "c:/work/x", "see D:\\a", "\\\\server\\share\\x", "/home/someone/x", "/Users/someone/x",
     "/tmp/scratch/x", "at /var/log/x now", "'/root/x'", "path=/opt/x", "(/etc/passwd)", "/mnt/c/Users/x",
+    "path:C:\\Users\\someone\\data.csv", "path:/home/someone/x",
 ])
 def test_host_paths_are_found(text):
     assert ph.host_leaks({"k": text}, []) == [("$.k", "host_path")]

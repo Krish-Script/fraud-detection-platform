@@ -256,7 +256,8 @@ def _admin_group_lister(bootstrap: str, timeout: float) -> Callable[[], List[str
     from confluent_kafka.admin import AdminClient
 
     def lister() -> List[str]:
-        res = AdminClient({"bootstrap.servers": bootstrap}).list_consumer_groups().result(timeout=timeout)
+        admin = AdminClient({"bootstrap.servers": bootstrap})
+        res = admin.list_consumer_groups().result(timeout=timeout)
         if res.errors:
             raise RuntimeError(f"list_consumer_groups errors: {res.errors}")
         return sorted(g.group_id for g in res.valid)

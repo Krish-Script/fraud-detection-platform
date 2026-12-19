@@ -22,7 +22,7 @@ import re
 from pathlib import Path
 from typing import Any, List, Optional, Sequence, Tuple
 
-HOST_PATH = re.compile(r"(?:^|[\s\"'=(,;])(?:[A-Za-z]:[\\/]|/(?:home|Users|tmp|var|mnt|root|opt|etc|private|usr)/|\\\\)")
+HOST_PATH = re.compile(r"(?:^|[\s\"'=(,;:])(?:[A-Za-z]:[\\/]|/(?:home|Users|tmp|var|mnt|root|opt|etc|private|usr)/|\\\\)")
 
 
 class HygieneError(Exception):
