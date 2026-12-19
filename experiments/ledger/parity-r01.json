@@ -1,0 +1,1297 @@
+{
+  "args": {
+    "expected_mirror_blob_sha1": "5c9c70b0d65d350d534fd4356272d7de3255cbe8",
+    "expected_rows": 442905,
+    "frequency_table_sha256": "809ad0ef58cfc314284d692867ef24f4237b93d948da7a5a43b22c6f917b28bd",
+    "run": "r01"
+  },
+  "arithmetic_rules": {
+    "floats": "IEEE-754 bit patterns, sign of zero included",
+    "ints_bools_strings": "exact",
+    "tolerances": "none"
+  },
+  "builder_git_commit": "5c8c0bd860b19130d9e31f68ece126151097425b",
+  "builder_report_sha256": "01d5bb5a99db17ee03071af6b4fe51d801ffcc6d71e01c63f9a2249cf129c07f",
+  "cap_boundary_rows": {
+    "by_split": {
+      "TRAIN": {
+        "total": 10,
+        "value_sensitive": 10
+      },
+      "VALIDATION": {
+        "total": 10,
+        "value_sensitive": 6
+      }
+    },
+    "note": "B_row / 2*B_row stay PROVISIONAL and non-gating; this classification is about equality of values, not about a bound.",
+    "parity_not_claimable_pending_DEC-3": 0,
+    "rows": [
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0xbfe1d4500f18ab60",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0xbfe1d4500f18ab60",
+            "mirror_M": "0xbfe1d4500f18ab60"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "TRAIN",
+        "stream_position": 91652,
+        "transaction_id": "3078652",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0xbfe2436590338af5",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0xbfe2436590338af5",
+            "mirror_M": "0xbfe2436590338af5"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "TRAIN",
+        "stream_position": 110200,
+        "transaction_id": "3097200",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0x3fc4596912d58f36",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0x3fc4596912d58f36",
+            "mirror_M": "0x3fc4596912d58f36"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "TRAIN",
+        "stream_position": 123555,
+        "transaction_id": "3110555",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0xbfea8616531d4f83",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0xbfea8616531d4f83",
+            "mirror_M": "0xbfea8616531d4f83"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "TRAIN",
+        "stream_position": 155280,
+        "transaction_id": "3142280",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0x3ffa04966f83de4a",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0x3ffa04966f83de4a",
+            "mirror_M": "0x3ffa04966f83de4a"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "TRAIN",
+        "stream_position": 160773,
+        "transaction_id": "3147773",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0xbfeeceb17e7bbad4",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0xbfeeceb17e7bbad4",
+            "mirror_M": "0xbfeeceb17e7bbad4"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "TRAIN",
+        "stream_position": 181425,
+        "transaction_id": "3168425",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0x3fcb2a50501c68c6",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0x3fcb2a50501c68c6",
+            "mirror_M": "0x3fcb2a50501c68c6"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "TRAIN",
+        "stream_position": 190304,
+        "transaction_id": "3177304",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0xbfd7d76239e0766a",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0xbfd7d76239e0766a",
+            "mirror_M": "0xbfd7d76239e0766a"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "TRAIN",
+        "stream_position": 215774,
+        "transaction_id": "3202774",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0xbfcc0847e606355a",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0xbfcc0847e606355a",
+            "mirror_M": "0xbfcc0847e606355a"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "TRAIN",
+        "stream_position": 237549,
+        "transaction_id": "3224549",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0x3fdb40fa1b0b0861",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0x3fdb40fa1b0b0861",
+            "mirror_M": "0x3fdb40fa1b0b0861"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "TRAIN",
+        "stream_position": 266106,
+        "transaction_id": "3253106",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0x3f663243b4e33770",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0x3f663243b4e33770",
+            "mirror_M": "0x3f663243b4e33770"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "VALIDATION",
+        "stream_position": 306164,
+        "transaction_id": "3293164",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0x3fb76aa779d8183e",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0x3fb76aa779d8183e",
+            "mirror_M": "0x3fb76aa779d8183e"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "VALIDATION",
+        "stream_position": 331115,
+        "transaction_id": "3318115",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0xbfdf0154ceb2d6f8",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0xbfdf0154ceb2d6f8",
+            "mirror_M": "0xbfdf0154ceb2d6f8"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "VALIDATION",
+        "stream_position": 340103,
+        "transaction_id": "3327103",
+        "value_sensitive": false
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0x3fb93157fe91a705",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0x3fb93157fe91a705",
+            "mirror_M": "0x3fb93157fe91a705"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "VALIDATION",
+        "stream_position": 347905,
+        "transaction_id": "3334905",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0xbfc693939f306799",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0xbfc693939f306799",
+            "mirror_M": "0xbfc693939f306799"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "VALIDATION",
+        "stream_position": 363075,
+        "transaction_id": "3350075",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0x3fd6ca2cbfd4ca40",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0x3fd6ca2cbfd4ca40",
+            "mirror_M": "0x3fd6ca2cbfd4ca40"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "VALIDATION",
+        "stream_position": 378350,
+        "transaction_id": "3365350",
+        "value_sensitive": false
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0xbfc6426cd8099bf0",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0xbfc6426cd8099bf0",
+            "mirror_M": "0xbfc6426cd8099bf0"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "VALIDATION",
+        "stream_position": 417797,
+        "transaction_id": "3404797",
+        "value_sensitive": true
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0xbfd7162284638433",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0xbfd7162284638433",
+            "mirror_M": "0xbfd7162284638433"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "VALIDATION",
+        "stream_position": 424578,
+        "transaction_id": "3411578",
+        "value_sensitive": false
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0xbfdc633ce026ec6d",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0xbfdc633ce026ec6d",
+            "mirror_M": "0xbfdc633ce026ec6d"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "VALIDATION",
+        "stream_position": 425030,
+        "transaction_id": "3412030",
+        "value_sensitive": false
+      },
+      {
+        "classification": "verified_parity",
+        "d1": {
+          "amount_zscore_vs_entity_history": {
+            "engine": "0x3fc9475fed5757d6",
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": "0x3fc9475fed5757d6",
+            "mirror_M": "0x3fc9475fed5757d6"
+          },
+          "entity_amount_history_sufficient": {
+            "engine": true,
+            "engine_equals_M": true,
+            "engine_equals_matrix": true,
+            "matrix": true,
+            "mirror_M": true
+          }
+        },
+        "reason": null,
+        "split": "VALIDATION",
+        "stream_position": 434337,
+        "transaction_id": "3421337",
+        "value_sensitive": true
+      }
+    ],
+    "total": 20,
+    "value_sensitive": 16,
+    "verified_parity": 20
+  },
+  "checks": [
+    {
+      "detail": {
+        "matrix_sha256": "4e625c3f07fecd4b8d8804c7e5c49bc9e320610175e51fbd1373ebcd9c4629aa"
+      },
+      "gating": true,
+      "id": "S0.matrix",
+      "name": "matrix + builder report verified (hash-pinned, label-free)",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected_total": 442905,
+        "train": 295270,
+        "validation": 147635
+      },
+      "gating": true,
+      "id": "S0.rows",
+      "name": "builder report rows == expected row count",
+      "passed": true
+    },
+    {
+      "detail": {
+        "order_key": "dt_id"
+      },
+      "gating": true,
+      "id": "S0.order_key",
+      "name": "matrix was built in the committed producer order (dt_id)",
+      "passed": true
+    },
+    {
+      "detail": {
+        "frequency_table_version": "freq-c1.8-a1-dd3be4cac0ce",
+        "sha256": "809ad0ef58cfc314284d692867ef24f4237b93d948da7a5a43b22c6f917b28bd"
+      },
+      "gating": true,
+      "id": "S0.table",
+      "name": "frozen frequency table is SHA-pinned and is the table the matrix was built with",
+      "passed": true
+    },
+    {
+      "detail": {
+        "outside_window_not_retained": 147635,
+        "rows": 442905
+      },
+      "gating": true,
+      "id": "S0.csv",
+      "name": "source CSV loads label-free (isFraud never read) and row counts match the builder report",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S0.csv_sha",
+      "name": "CSV files are the ones the matrix was built from",
+      "passed": true
+    },
+    {
+      "detail": "ok",
+      "gating": true,
+      "id": "S0.build_record",
+      "name": "engine build record supports the audited-binary claim (GCC 16.2.0 MSYS2, Release flags, -march=nocona, zero FMA, CTest all passed)",
+      "passed": true
+    },
+    {
+      "detail": {
+        "expected": "5c9c70b0d65d350d534fd4356272d7de3255cbe8",
+        "git_blob_sha1_lf_normalized": "5c9c70b0d65d350d534fd4356272d7de3255cbe8"
+      },
+      "gating": true,
+      "id": "S0.mirror",
+      "name": "mirror M is the pinned corrected file",
+      "passed": true
+    },
+    {
+      "detail": {
+        "high_watermark": 442905,
+        "low_watermark": 0,
+        "partition_count": 1,
+        "record_count": 442905,
+        "topic": "m6scratch-events-r01"
+      },
+      "gating": true,
+      "id": "S0.events.meta",
+      "name": "events: single partition, offsets [0,442905), pre==dump==post fingerprint",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S0.events.file_sha",
+      "name": "events: dump file SHA-256 equals the meta",
+      "passed": true
+    },
+    {
+      "detail": {
+        "lines": 442905
+      },
+      "gating": true,
+      "id": "S0.events.content",
+      "name": "events: every line self-consistent and the recomputed v1 fingerprint equals the meta",
+      "passed": true
+    },
+    {
+      "detail": {
+        "high_watermark": 442905,
+        "low_watermark": 0,
+        "partition_count": 1,
+        "record_count": 442905,
+        "topic": "m6scratch-features-r01"
+      },
+      "gating": true,
+      "id": "S0.features.meta",
+      "name": "features: single partition, offsets [0,442905), pre==dump==post fingerprint",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S0.features.file_sha",
+      "name": "features: dump file SHA-256 equals the meta",
+      "passed": true
+    },
+    {
+      "detail": {
+        "lines": 442905
+      },
+      "gating": true,
+      "id": "S0.features.content",
+      "name": "features: every line self-consistent and the recomputed v1 fingerprint equals the meta",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S0.topics_distinct",
+      "name": "input and output topics are different topics",
+      "passed": true
+    },
+    {
+      "detail": "ok",
+      "gating": true,
+      "id": "S0.retention_events",
+      "name": "events scratch topic: 1 partition, retention.ms=-1 and retention.bytes=-1 in every supplied kafka-topics --describe output (file SHA-256 recorded)",
+      "passed": true
+    },
+    {
+      "detail": "ok",
+      "gating": true,
+      "id": "S0.retention_features",
+      "name": "features scratch topic: 1 partition, retention.ms=-1 and retention.bytes=-1 in every supplied kafka-topics --describe output (file SHA-256 recorded)",
+      "passed": true
+    },
+    {
+      "detail": "ok",
+      "gating": true,
+      "id": "S0.simulator",
+      "name": "Java simulator provenance: repository commit, simulator-directory tree hash and ReplayPlanner blob recorded; ReplayPlanner is the pinned blob; simulator sources (src/, pom.xml) were clean; evidence is for this run and this events topic",
+      "passed": true
+    },
+    {
+      "detail": {
+        "fatal_lines": 0,
+        "other_nonempty_lines": 0,
+        "startup_lines": 1,
+        "summary_lines": 1
+      },
+      "gating": true,
+      "id": "S0.log_shape",
+      "name": "engine log: exactly one startup line, exactly one summary line, no FATAL",
+      "passed": true
+    },
+    {
+      "detail": {
+        "exit_on_eof": "yes",
+        "feature_contract_version": "1.8",
+        "frequency_table_sha256": "809ad0ef58cfc314284d692867ef24f4237b93d948da7a5a43b22c6f917b28bd",
+        "frequency_table_version": "freq-c1.8-a1-dd3be4cac0ce",
+        "input_topic": "m6scratch-events-r01",
+        "output_topic": "m6scratch-features-r01",
+        "replay_from": 0,
+        "sha256_pinned": "yes"
+      },
+      "gating": true,
+      "id": "S0.log_startup",
+      "name": "engine started on the scratch topics with the pinned table, contract 1.8, from offset 0, exit-on-eof",
+      "passed": true
+    },
+    {
+      "detail": {
+        "decode_failed": 0,
+        "delivered": 442905,
+        "duplicate": 0,
+        "out_of_order": 0,
+        "pipeline_rejected": 0,
+        "produced": 442905,
+        "reached_end": "yes",
+        "redelivered_offset": 0,
+        "seen": 442905,
+        "skipped": 0
+      },
+      "gating": true,
+      "id": "S0.log_summary",
+      "name": "engine accounting: seen == produced == delivered == 442905, skipped 0 (decode_failed, duplicate, out_of_order, redelivered_offset, pipeline_rejected all 0), end of log reached",
+      "passed": true
+    },
+    {
+      "detail": {
+        "bad_count": 0,
+        "first": []
+      },
+      "gating": true,
+      "id": "S1.events_parse",
+      "name": "every input event is a strict-JSON object with the expected field types",
+      "passed": true
+    },
+    {
+      "detail": {
+        "bad_count": 0,
+        "first": []
+      },
+      "gating": true,
+      "id": "S2.features_parse",
+      "name": "every engine output is a strict-JSON object: exactly the 22 keys, exact JSON types (float fields written as float literals)",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S1.no_duplicates",
+      "name": "no TransactionID appears twice in the input stream",
+      "passed": true
+    },
+    {
+      "detail": {
+        "csv": 442905,
+        "extra": 0,
+        "missing": 0,
+        "stream": 442905
+      },
+      "gating": true,
+      "id": "S1.id_set",
+      "name": "input stream id set == CSV TRAIN+VALIDATION id set (no FINAL HOLDOUT, none missing)",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S1.dt_non_decreasing",
+      "name": "input stream is non-decreasing in TransactionDT",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S1.order",
+      "name": "input stream order == committed producer rule (TransactionDT asc, numeric TransactionID asc) over the CSV rows",
+      "passed": true
+    },
+    {
+      "detail": "ok",
+      "gating": true,
+      "id": "S1.fidelity",
+      "name": "every input event field equals its CSV row (so M and the matrix saw what the engine saw)",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S2.order",
+      "name": "output stream is 1:1 with the input stream: same ids, same order",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S2.dt",
+      "name": "output transaction_dt == input transaction_dt at every position",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S2.versions",
+      "name": "every output carries schema_version 1.0.0, feature_contract_version 1.8 and the pinned frequency_table_version",
+      "passed": true
+    },
+    {
+      "detail": {
+        "vectors": 442905
+      },
+      "gating": true,
+      "id": "S3a.mirror_run",
+      "name": "mirror M processes the stream",
+      "passed": true
+    },
+    {
+      "detail": {
+        "fields_compared": 16,
+        "rows": 442905,
+        "total_mismatches": 0
+      },
+      "gating": true,
+      "id": "S3a.tier1_engine_vs_M",
+      "name": "Tier-1: engine == mirror M, every field, every row, bit for bit",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S3b.matrix_ids",
+      "name": "matrix ids and order == the dt_id order of the CSV rows",
+      "passed": true
+    },
+    {
+      "detail": {
+        "rows": 442905,
+        "total_mismatches": 0
+      },
+      "gating": true,
+      "id": "S3b.engine_vs_matrix",
+      "name": "engine == offline matrix on every field the matrix holds, every row (TRAIN freq_* excluded: different definition, see the two-part proof)",
+      "passed": true
+    },
+    {
+      "detail": {
+        "mismatches": 0,
+        "validation_rows": 147635
+      },
+      "gating": true,
+      "id": "S3c.part1",
+      "name": "two-part proof (1): M(frozen table) reproduces the matrix's VALIDATION freq_* bit for bit on every VALIDATION row",
+      "passed": true
+    },
+    {
+      "detail": {
+        "train_rows": 295270,
+        "train_rows_where_definitions_differ": 295270,
+        "train_zero_prior_nan_rows": 1
+      },
+      "gating": true,
+      "id": "S3c.part2",
+      "name": "two-part proof (2): M(frozen table) differs from the matrix's TRAIN freq_* on at least one TRAIN row (zero-prior rows are NaN in the matrix, finite in M)",
+      "passed": true
+    },
+    {
+      "detail": {
+        "listed": 20,
+        "value_sensitive": 16
+      },
+      "gating": true,
+      "id": "S4.cap_rows_complete",
+      "name": "cap-boundary list matches the builder diagnostics (total and value-sensitive)",
+      "passed": true
+    },
+    {
+      "detail": {
+        "parity_not_claimable_pending_DEC-3": 0,
+        "verified_parity": 20
+      },
+      "gating": true,
+      "id": "S4.cap_rows_classified",
+      "name": "every cap-boundary row is classified verified_parity (bit-exact vs M and vs the matrix, on an emitted order equal to the dt_id rule)",
+      "passed": true
+    }
+  ],
+  "created_utc": "2026-12-19T12:37:32.508306+00:00",
+  "dec3": {
+    "scope": "This entry covers the scratch topic produced by the committed ReplayPlanner rule (TransactionDT asc, numeric TransactionID asc). It makes no statement about the order in the existing transaction.events topic; that is the separate E5 report.",
+    "status": "OPEN"
+  },
+  "descriptive": {
+    "note": "descriptive only; not a parity claim (different definitions)",
+    "train_rows_where_engine_equals_matrix_freq_all_six": 0
+  },
+  "engine_build": {
+    "build_dir_name": "build-parity",
+    "cmake": {
+      "build_type": "Release",
+      "generator": "Ninja",
+      "version": "4.4.3"
+    },
+    "compiler": {
+      "banner": "g++.exe (Rev4, Built by MSYS2 project) 16.2.0",
+      "version": "16.2.0"
+    },
+    "ctest": {
+      "failed": 0,
+      "passed": 12,
+      "total": 12
+    },
+    "executable": {
+      "name": "feature_engine_service.exe",
+      "sha256": "0f2e2faee18b078e2ce9e7aed8651c20f04b768c411a79f6710ae557cfcaa0f9"
+    },
+    "flags": {
+      "cxx_flags": "-O3 -DNDEBUG -std=c++20",
+      "default_march": "nocona",
+      "explicit_march": null
+    },
+    "fma_scan": {
+      "matches": 0,
+      "pattern": "vfmadd|vfmsub|vfnmadd|vfnmsub",
+      "scanned_file": "feature_engine_service.exe",
+      "scanned_file_sha256": "0f2e2faee18b078e2ce9e7aed8651c20f04b768c411a79f6710ae557cfcaa0f9",
+      "tool": "objdump"
+    },
+    "schema": "m6-engine-build-record/v1",
+    "source_git_commit": "58b2ae6c2518f4e2c02c5c14009d39f8bf89f9cb",
+    "source_tree_clean": true
+  },
+  "engine_log": {
+    "fatal_lines": 0,
+    "log_sha256": "062463d81525f2782b9306e04745f9fb86d75bab82fe31c719491e1e86eda2ac",
+    "other_nonempty_lines": 0,
+    "startup": {
+      "exit_on_eof": "yes",
+      "feature_contract_version": "1.8",
+      "frequency_table_sha256": "809ad0ef58cfc314284d692867ef24f4237b93d948da7a5a43b22c6f917b28bd",
+      "frequency_table_version": "freq-c1.8-a1-dd3be4cac0ce",
+      "input_topic": "m6scratch-events-r01",
+      "output_topic": "m6scratch-features-r01",
+      "replay_from": 0,
+      "sha256_pinned": "yes"
+    },
+    "startup_lines": 1,
+    "summary": {
+      "decode_failed": 0,
+      "delivered": 442905,
+      "duplicate": 0,
+      "out_of_order": 0,
+      "pipeline_rejected": 0,
+      "produced": 442905,
+      "reached_end": "yes",
+      "redelivered_offset": 0,
+      "seen": 442905,
+      "skipped": 0
+    },
+    "summary_lines": 1
+  },
+  "engine_vs_matrix": {
+    "per_field": {
+      "amount_zscore_vs_entity_history": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "card4": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "entity_amount_history_sufficient": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "entity_has_prior_txn": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "entity_key_has_missing_component": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_addr1(VALIDATION rows)": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_addr2(VALIDATION rows)": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_card1(VALIDATION rows)": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_card2(VALIDATION rows)": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_card3(VALIDATION rows)": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_card5(VALIDATION rows)": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "identity_info_present": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "time_since_entity_last_txn_seconds": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "transaction_amt": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "txn_count_1h": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "txn_count_24h": {
+        "examples": [],
+        "mismatches": 0
+      }
+    },
+    "rows": 442905,
+    "train_freq_excluded": "matrix TRAIN freq_* are expanding counts (contract section C); the engine serves the frozen table. Claimed only as engine == M(frozen)."
+  },
+  "environment": {
+    "direct_pins_installed": {
+      "fastapi": "0.135.3",
+      "joblib": "1.5.2",
+      "narwhals": "2.5.0",
+      "numpy": "2.2.6",
+      "pandas": "2.3.2",
+      "pydantic": "2.12.5",
+      "pytest": "9.0.2",
+      "scikit-learn": "1.9.0",
+      "scipy": "1.17.0",
+      "starlette": "1.0.0",
+      "threadpoolctl": "3.6.0"
+    },
+    "expected_python": "3.11.7",
+    "lockfile_pinned_packages": 26,
+    "lockfile_sha256_lf_normalized": "5afd1b44364d6c23edb536f43ef17d673f14248a015532c6843a4e787913653c",
+    "lockfile_sha256_raw_bytes": "5afd1b44364d6c23edb536f43ef17d673f14248a015532c6843a4e787913653c",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.7",
+    "threadpools": [
+      {
+        "internal_api": "openblas",
+        "num_threads": 12,
+        "version": "0.3.29"
+      }
+    ]
+  },
+  "failed_gating_checks": [],
+  "feature_contract_version": "1.8",
+  "harness": {
+    "git_commit": "e1eea622205b60292fb0954bb4be81168eeffff4+uncommitted-changes",
+    "module_sha256_lf_normalized": "47a9c08d1e29343a3eeff51a3683d58bc46a7d906d84c80fc1c34a386a7bfbb3"
+  },
+  "inputs": {
+    "build_record": {
+      "file": "build_record.json",
+      "sha256": "9e78affd64275bd8d2f39a28be2761d670b6d623fb5b0125d5645e714c6606aa"
+    },
+    "builder_report": {
+      "file": "features.report.json",
+      "sha256": "01d5bb5a99db17ee03071af6b4fe51d801ffcc6d71e01c63f9a2249cf129c07f"
+    },
+    "engine_log": {
+      "file": "engine.log",
+      "sha256": "062463d81525f2782b9306e04745f9fb86d75bab82fe31c719491e1e86eda2ac"
+    },
+    "events_describe": [
+      {
+        "file": "events_scratch_describe_before.txt",
+        "sha256": "d8169c6c1ed8f1f6fe6a9c2e56c70e39e5a19f4553372a4beb00e287e578dc8e"
+      },
+      {
+        "file": "events_scratch_describe_after.txt",
+        "sha256": "d8169c6c1ed8f1f6fe6a9c2e56c70e39e5a19f4553372a4beb00e287e578dc8e"
+      }
+    ],
+    "events_dump": {
+      "file": "events.jsonl",
+      "sha256": "da7dda1c44696e92f549d465b613380f7fb5ee8b8a4f583e7c6c2307cd0fa8b2"
+    },
+    "events_meta": {
+      "file": "events.jsonl.meta.json",
+      "sha256": "aa8ef9d54aa93b528edbf0a4165555638abf2be83fad7a04863aed0a820ebef5"
+    },
+    "features_describe": [
+      {
+        "file": "features_scratch_describe_before.txt",
+        "sha256": "afd2055441c40a2fa3f3ebfe9b1a9da8e9ccc7a588d4081f75b2da357e8d08c1"
+      },
+      {
+        "file": "features_scratch_describe_after.txt",
+        "sha256": "afd2055441c40a2fa3f3ebfe9b1a9da8e9ccc7a588d4081f75b2da357e8d08c1"
+      }
+    ],
+    "features_dump": {
+      "file": "features.jsonl",
+      "sha256": "df3e2de28c1ecc2d7016d30c6a5460d0dc2936814690998ce7a867aef48ea529"
+    },
+    "features_meta": {
+      "file": "features.jsonl.meta.json",
+      "sha256": "f04c9b7a245c382d7cd1a6a42d007d0f86b52c7c2600014dadff37adab037c52"
+    },
+    "frequency_table": {
+      "file": "freq-c1.8-a1-dd3be4cac0ce.json",
+      "sha256": "809ad0ef58cfc314284d692867ef24f4237b93d948da7a5a43b22c6f917b28bd"
+    },
+    "identity_csv": {
+      "file": "train_identity.csv",
+      "sha256": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+    },
+    "lockfile": {
+      "file": "requirements.lock.txt",
+      "sha256_raw_bytes": "5afd1b44364d6c23edb536f43ef17d673f14248a015532c6843a4e787913653c"
+    },
+    "matrix_file": {
+      "file": "features.npz",
+      "sha256": "c3c62743707da42a30eb2961ea5062f231a41fb8c2b12f98f4d82caa4144ac41"
+    },
+    "simulator_evidence": {
+      "file": "simulator_evidence.txt",
+      "sha256": "e0a707017772255f2082b76daa481020101aab77554e763ec8ac2a41ef7cc995"
+    },
+    "transactions_csv": {
+      "file": "train_transaction.csv",
+      "sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642"
+    }
+  },
+  "kind": "m6_stream_parity",
+  "labels_loaded": false,
+  "matrix_file_sha256": "c3c62743707da42a30eb2961ea5062f231a41fb8c2b12f98f4d82caa4144ac41",
+  "matrix_sha256": "4e625c3f07fecd4b8d8804c7e5c49bc9e320610175e51fbd1373ebcd9c4629aa",
+  "mirror_M": {
+    "file": "feature_reference_engine.py",
+    "git_blob_sha1_lf_normalized": "5c9c70b0d65d350d534fd4356272d7de3255cbe8",
+    "note": "LF-normalized hashes; the blob SHA-1 equals the committed git blob when the repository stores LF",
+    "sha256_lf_normalized": "1997000c89b58c7531ebc4e1a4f36046a251f94f009bdfb8ae010c6d0b210f36"
+  },
+  "order": {
+    "stream_equals_dt_id_rule": true
+  },
+  "rows": {
+    "total": 442905,
+    "train": 295270,
+    "validation": 147635
+  },
+  "run": "r01",
+  "run_id": "parity-r01",
+  "scratch_evidence": {
+    "events_topic_describe": [
+      {
+        "file": "events_scratch_describe_before.txt",
+        "partition_count": 1,
+        "replication_factor": 1,
+        "retention_bytes": "-1",
+        "retention_ms": "-1",
+        "sha256": "d8169c6c1ed8f1f6fe6a9c2e56c70e39e5a19f4553372a4beb00e287e578dc8e",
+        "topic": "m6scratch-events-r01"
+      },
+      {
+        "file": "events_scratch_describe_after.txt",
+        "partition_count": 1,
+        "replication_factor": 1,
+        "retention_bytes": "-1",
+        "retention_ms": "-1",
+        "sha256": "d8169c6c1ed8f1f6fe6a9c2e56c70e39e5a19f4553372a4beb00e287e578dc8e",
+        "topic": "m6scratch-events-r01"
+      }
+    ],
+    "expected_replay_planner_blob": "70eb03909660f435cd37639617c80170dd5fbb3f",
+    "features_topic_describe": [
+      {
+        "file": "features_scratch_describe_before.txt",
+        "partition_count": 1,
+        "replication_factor": 1,
+        "retention_bytes": "-1",
+        "retention_ms": "-1",
+        "sha256": "afd2055441c40a2fa3f3ebfe9b1a9da8e9ccc7a588d4081f75b2da357e8d08c1",
+        "topic": "m6scratch-features-r01"
+      },
+      {
+        "file": "features_scratch_describe_after.txt",
+        "partition_count": 1,
+        "replication_factor": 1,
+        "retention_bytes": "-1",
+        "retention_ms": "-1",
+        "sha256": "afd2055441c40a2fa3f3ebfe9b1a9da8e9ccc7a588d4081f75b2da357e8d08c1",
+        "topic": "m6scratch-features-r01"
+      }
+    ],
+    "note": "evidence files are text captured by the operator's commands; the entry binds their SHA-256 and the parsed values, it cannot prove the commands were run against the topics named in them",
+    "simulator": {
+      "sha256": "e0a707017772255f2082b76daa481020101aab77554e763ec8ac2a41ef7cc995",
+      "values": {
+        "events_topic": "m6scratch-events-r01",
+        "git_head": "e1eea622205b60292fb0954bb4be81168eeffff4",
+        "java_status_lines": "0",
+        "java_tree": "7e8ad318723029fd687894c262cca75b19a8b44d",
+        "replay_planner_blob": "70eb03909660f435cd37639617c80170dd5fbb3f",
+        "run": "r01"
+      }
+    }
+  },
+  "spec": "services/ml-service-python/features/stream_parity.py (module docstring); docs/validation/m6_engine_build_record.md",
+  "status": "passed",
+  "tier1_engine_vs_M": {
+    "per_field": {
+      "amount_zscore_vs_entity_history": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "card4(echo of event)": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "entity_amount_history_sufficient": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "entity_has_prior_txn": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "entity_key_has_missing_component": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_addr1": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_addr2": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_card1": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_card2": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_card3": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "freq_card5": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "identity_info_present(echo of event)": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "time_since_entity_last_txn_seconds": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "transaction_amt(echo of event)": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "txn_count_1h": {
+        "examples": [],
+        "mismatches": 0
+      },
+      "txn_count_24h": {
+        "examples": [],
+        "mismatches": 0
+      }
+    },
+    "rows": 442905
+  },
+  "topics": {
+    "events": {
+      "dump_file": "events.jsonl",
+      "dump_file_sha256": "da7dda1c44696e92f549d465b613380f7fb5ee8b8a4f583e7c6c2307cd0fa8b2",
+      "fingerprint_dump_pass": "f57642db2ea6f280a34a4b728843c25c5e7c3e8059361bf365ccf40208e15668",
+      "high_watermark": 442905,
+      "low_watermark": 0,
+      "topic": "m6scratch-events-r01"
+    },
+    "features": {
+      "dump_file": "features.jsonl",
+      "dump_file_sha256": "df3e2de28c1ecc2d7016d30c6a5460d0dc2936814690998ce7a867aef48ea529",
+      "fingerprint_dump_pass": "6760606da73f33e2735673788f79f751f1865dd7b210fcf3d09f08d437e02129",
+      "high_watermark": 442905,
+      "low_watermark": 0,
+      "topic": "m6scratch-features-r01"
+    }
+  },
+  "train_freq_claim": "TRAIN freq_* parity is claimed as engine == M(frozen table) only (Tier-1 check S3a), not as engine == matrix; the matrix definition is the expanding count"
+}

@@ -1,0 +1,207 @@
+{
+  "consumer_groups": {
+    "after": [],
+    "before": [],
+    "unchanged": true
+  },
+  "expected_count": 295270,
+  "fingerprint_2026_11_04": {
+    "claim": "PARTIAL match only (12 of 64 hex characters compared); this does not establish that the topic is byte-identical to the 2026-11-04 topic",
+    "full_match": null,
+    "kind": "prefix_suffix",
+    "matched": true,
+    "prefix": "db290ebb",
+    "prefix_match": true,
+    "requested": true,
+    "suffix": "a460",
+    "suffix_match": true
+  },
+  "inputs": {
+    "cap_boundary_ledger_file": "fit-20261214T145932Z-4e625c3f.json",
+    "cap_boundary_ledger_sha256": "fc2cb73cf7f2a8c880805afbaa9154b4a1713740a9d1b9a71210b11ee01144cf",
+    "csv_scope": "TRAIN window only; isFraud never read (features.csv_loader)",
+    "transactions_csv_file": "train_transaction.csv",
+    "transactions_csv_sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642"
+  },
+  "observed_fingerprint_sha256": "db290ebb73e09ad1cb9ff1b8650658067e097b9ca92bf0f61e4b0cf27c02a460",
+  "order_analysis": {
+    "cap_boundary_train_rows": {
+      "in_equal_dt_group_of_size_gt_1": 1,
+      "rows": [
+        {
+          "equal_dt_group_size": 1,
+          "in_topic": true,
+          "offset": 91652,
+          "rank_in_group_by_numeric_id": 0,
+          "rank_in_group_by_stream_order": 0,
+          "transaction_id": "3078652"
+        },
+        {
+          "equal_dt_group_size": 1,
+          "in_topic": true,
+          "offset": 110200,
+          "rank_in_group_by_numeric_id": 0,
+          "rank_in_group_by_stream_order": 0,
+          "transaction_id": "3097200"
+        },
+        {
+          "equal_dt_group_size": 1,
+          "in_topic": true,
+          "offset": 123555,
+          "rank_in_group_by_numeric_id": 0,
+          "rank_in_group_by_stream_order": 0,
+          "transaction_id": "3110555"
+        },
+        {
+          "equal_dt_group_size": 2,
+          "in_topic": true,
+          "offset": 155280,
+          "rank_in_group_by_numeric_id": 0,
+          "rank_in_group_by_stream_order": 0,
+          "transaction_id": "3142280"
+        },
+        {
+          "equal_dt_group_size": 1,
+          "in_topic": true,
+          "offset": 160773,
+          "rank_in_group_by_numeric_id": 0,
+          "rank_in_group_by_stream_order": 0,
+          "transaction_id": "3147773"
+        },
+        {
+          "equal_dt_group_size": 1,
+          "in_topic": true,
+          "offset": 181425,
+          "rank_in_group_by_numeric_id": 0,
+          "rank_in_group_by_stream_order": 0,
+          "transaction_id": "3168425"
+        },
+        {
+          "equal_dt_group_size": 1,
+          "in_topic": true,
+          "offset": 190304,
+          "rank_in_group_by_numeric_id": 0,
+          "rank_in_group_by_stream_order": 0,
+          "transaction_id": "3177304"
+        },
+        {
+          "equal_dt_group_size": 1,
+          "in_topic": true,
+          "offset": 215774,
+          "rank_in_group_by_numeric_id": 0,
+          "rank_in_group_by_stream_order": 0,
+          "transaction_id": "3202774"
+        },
+        {
+          "equal_dt_group_size": 1,
+          "in_topic": true,
+          "offset": 237549,
+          "rank_in_group_by_numeric_id": 0,
+          "rank_in_group_by_stream_order": 0,
+          "transaction_id": "3224549"
+        },
+        {
+          "equal_dt_group_size": 1,
+          "in_topic": true,
+          "offset": 266106,
+          "rank_in_group_by_numeric_id": 0,
+          "rank_in_group_by_stream_order": 0,
+          "transaction_id": "3253106"
+        }
+      ],
+      "stream_rank_equals_numeric_rank_for_all": true
+    },
+    "dt_decreases": {
+      "count": 0,
+      "first_offsets": []
+    },
+    "dt_id_order_first_difference": null,
+    "dt_non_decreasing": true,
+    "duplicate_ids": {
+      "count": 0,
+      "first": []
+    },
+    "equals_dt_id_order_of_csv_train": true,
+    "equals_raw_csv_order": true,
+    "id_set_vs_csv_train": {
+      "csv_train_rows": 295270,
+      "extra_first": [],
+      "extra_in_topic": 0,
+      "missing_first": [],
+      "missing_from_topic": 0
+    },
+    "ids_ascending_within_equal_dt_groups": true,
+    "interpretation_limit": "Where raw CSV order and (dt, numeric id) order coincide on this data, equality with both does not show which rule produced the topic; only that the observed order is consistent with the committed producer rule.",
+    "malformed_id_or_dt_count": 0,
+    "malformed_id_or_dt_offsets": [],
+    "raw_csv_order_equals_dt_id_order": true,
+    "raw_csv_order_error": null,
+    "records": 295270,
+    "tie_groups": {
+      "equal_dt_groups_with_more_than_one_row": 9192,
+      "first_offending_dt": [],
+      "groups_not_strictly_ascending_by_numeric_id": 0,
+      "largest_group": 5,
+      "rows_in_such_groups": 18652
+    }
+  },
+  "read_only": {
+    "assigned_consumer_no_group_join": true,
+    "commits": false,
+    "topic_or_group_creation": false
+  },
+  "scan": {
+    "complete_and_clean": true,
+    "fingerprint_framing": "kafka-topic-fingerprint/v1",
+    "fingerprint_post_scan": "db290ebb73e09ad1cb9ff1b8650658067e097b9ca92bf0f61e4b0cf27c02a460",
+    "fingerprint_pre_scan": "db290ebb73e09ad1cb9ff1b8650658067e097b9ca92bf0f61e4b0cf27c02a460",
+    "frames": 295270,
+    "offsets_0_to_expected_count": true,
+    "partitions": [
+      0
+    ],
+    "post": {
+      "0": {
+        "complete": true,
+        "errors": [],
+        "gaps": 0,
+        "high": 295270,
+        "high_after": 295270,
+        "low": 0,
+        "low_after": 0,
+        "null_values": 0,
+        "records_beyond_end": 0
+      }
+    },
+    "pre": {
+      "0": {
+        "complete": true,
+        "errors": [],
+        "gaps": 0,
+        "high": 295270,
+        "high_after": 295270,
+        "low": 0,
+        "low_after": 0,
+        "null_values": 0,
+        "records_beyond_end": 0
+      }
+    },
+    "pre_equals_post": true,
+    "single_partition": true
+  },
+  "schema": "e5-transaction-events-order/v1",
+  "tool": {
+    "confluent_kafka": "2",
+    "created_utc": "2026-12-19T12:05:10Z",
+    "librdkafka": "2.16.0",
+    "script_sha256": "4007a2a73ea0ebe823eaba6df3febe5573ac6be7689dcdfa836785dc147cc3d2"
+  },
+  "topic": "transaction.events",
+  "verdict": {
+    "count_matches_expected": true,
+    "fingerprint_2026_11_04_check": "matched_prefix_suffix",
+    "overall_pass": true,
+    "scan_valid": true,
+    "topic_matches_committed_producer_rule": true
+  }
+}

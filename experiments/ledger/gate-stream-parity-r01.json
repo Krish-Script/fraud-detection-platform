@@ -1,0 +1,6 @@
+{
+  "gate": "stream_parity",
+  "ledger_entry": "parity-r01",
+  "ledger_entry_sha256_lf": "8e00e5cc2ccc56ffc63df0ffe6e88591138bd4027a5ef3c283960df6b4618d51",
+  "status": "passed"
+}
