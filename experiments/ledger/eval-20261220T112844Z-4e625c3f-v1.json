@@ -1,0 +1,149 @@
+{
+  "card4_vocabulary_sha256": "e4f44697d3dbcd980b67bf7eeec0b7699ec803a7577586e03a8584f1c3d5cdfd",
+  "caveat": "VALIDATION may be reused during development; repeated use is a possible source of optimistic bias (methodology lock 7). This is the evaluation of ordinal shown above.",
+  "created_utc": "2026-12-20T11:28:44.621871+00:00",
+  "environment": {
+    "direct_pins_installed": {
+      "fastapi": "0.135.3",
+      "joblib": "1.5.2",
+      "narwhals": "2.5.0",
+      "numpy": "2.2.6",
+      "pandas": "2.3.2",
+      "pydantic": "2.12.5",
+      "pytest": "9.0.2",
+      "scikit-learn": "1.9.0",
+      "scipy": "1.17.0",
+      "starlette": "1.0.0",
+      "threadpoolctl": "3.6.0"
+    },
+    "expected_python": "3.11.7",
+    "lockfile_pinned_packages": 26,
+    "lockfile_sha256_lf_normalized": "5afd1b44364d6c23edb536f43ef17d673f14248a015532c6843a4e787913653c",
+    "lockfile_sha256_raw_bytes": "5afd1b44364d6c23edb536f43ef17d673f14248a015532c6843a4e787913653c",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.7",
+    "threadpools": [
+      {
+        "internal_api": "openblas",
+        "num_threads": 12,
+        "version": "0.3.29"
+      },
+      {
+        "internal_api": "openmp",
+        "num_threads": 12,
+        "version": null
+      },
+      {
+        "internal_api": "openblas",
+        "num_threads": 12,
+        "version": "0.3.30"
+      }
+    ]
+  },
+  "evaluation_code_git_commit": "05bb6210efa593b9dfa00a878eef35dd23236b08",
+  "evaluation_window": {
+    "dt_max": 11246605,
+    "dt_min": 7306535,
+    "rows": 147635,
+    "split": "VALIDATION"
+  },
+  "feature_contract_document_commit": "22d76b71ff0bde7cfe375d56c080b9ed089a6947",
+  "feature_contract_version": "1.8",
+  "fit_ledger_file_sha256_lf_normalized": "fc2cb73cf7f2a8c880805afbaa9154b4a1713740a9d1b9a71210b11ee01144cf",
+  "fit_run_id": "fit-20261214T145932Z-4e625c3f",
+  "gate": {
+    "record": {
+      "gate": "stream_parity",
+      "ledger_entry": "parity-r01",
+      "ledger_entry_sha256_lf": "8e00e5cc2ccc56ffc63df0ffe6e88591138bd4027a5ef3c283960df6b4618d51",
+      "status": "passed"
+    },
+    "record_file": "gate-stream-parity-r01.json",
+    "record_sha256": "3b76ac95ea919d9e1f7cb8dbd5bad2f03efd7456a22a9c2e351790192252fee2"
+  },
+  "kind": "m6_baseline_validation_eval",
+  "label_events": {
+    "final_holdout": {
+      "code_path_exists": false,
+      "loaded": false
+    },
+    "validation_labels": {
+      "loaded_utc": "2026-12-20T11:28:44.412980+00:00",
+      "rows": 147635,
+      "source_csv_sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642"
+    }
+  },
+  "matrix_sha256": "4e625c3f07fecd4b8d8804c7e5c49bc9e320610175e51fbd1373ebcd9c4629aa",
+  "metrics": {
+    "overall": {
+      "average_precision": 0.16427715304269436,
+      "interpretable": true,
+      "n": 147635,
+      "n_fraud": 5669,
+      "positive_rate": 0.03839875368306973,
+      "roc_auc": 0.7889009016086767
+    },
+    "threshold": null
+  },
+  "model_sha256": "966bede5e7f89d05f9e8cf95d8e5fcce7895f982de6c599ab62ef48420ea1a36",
+  "prediction_vector_encoding": "float64 little-endian predict_proba[:,1], VALIDATION rows in matrix order",
+  "prediction_vector_sha256": "c515a9cce599d41c865c92ca611107fb6a9cece020fb4e9fcaaa559d657db57b",
+  "run_id": "eval-20261220T112844Z-4e625c3f-v1",
+  "segments": {
+    "cells": {
+      "amount_bucket=high_200-500": {
+        "average_precision": 0.16294041034390463,
+        "interpretable": true,
+        "n": 19216,
+        "n_fraud": 905,
+        "positive_rate": 0.04709616985845129,
+        "roc_auc": 0.6984447050666341
+      },
+      "amount_bucket=low_<=50": {
+        "average_precision": 0.20155776284961988,
+        "interpretable": true,
+        "n": 48103,
+        "n_fraud": 2136,
+        "positive_rate": 0.044404714882647654,
+        "roc_auc": 0.8281770328803704
+      },
+      "amount_bucket=medium_50-200": {
+        "average_precision": 0.14784236973287657,
+        "interpretable": true,
+        "n": 74284,
+        "n_fraud": 2261,
+        "positive_rate": 0.030437240859404448,
+        "roc_auc": 0.7824802274112606
+      },
+      "amount_bucket=very_high_>500": {
+        "average_precision": 0.10187687559963718,
+        "interpretable": true,
+        "n": 6032,
+        "n_fraud": 367,
+        "positive_rate": 0.060842175066312995,
+        "roc_auc": 0.6499724634509427
+      },
+      "identity_info_present=false": {
+        "average_precision": 0.058169472610806315,
+        "interpretable": true,
+        "n": 120731,
+        "n_fraud": 2658,
+        "positive_rate": 0.022015886557719227,
+        "roc_auc": 0.7129258224323441
+      },
+      "identity_info_present=true": {
+        "average_precision": 0.24307762534721525,
+        "interpretable": true,
+        "n": 26904,
+        "n_fraud": 3011,
+        "positive_rate": 0.11191644365150163,
+        "roc_auc": 0.7165437828841229
+      }
+    },
+    "min_fraud_per_cell": 30,
+    "note": "descriptive only; cells with n_fraud < min_fraud_per_cell are reported but not interpretable (feature contract F.4); no segment-level decision, gate or retraining signal",
+    "unbucketed_rows": 0
+  },
+  "spec": "docs/experiments/m6_baseline_spec.md",
+  "validation_evaluation_ordinal": 1
+}

@@ -331,8 +331,9 @@ encoder refuses (throws) rather than emit them.
   `70eb03909660f435cd37639617c80170dd5fbb3f`) and to later runs that keep this comparator. It does not change any
   D.2, D.3 or §C value; it determines D.1 only where the `K_HIST`-th and `(K_HIST+1)`-th most recent strict priors
   share a `transaction_dt` (20 rows on TRAIN+VALIDATION). **The order of equal-`transaction_dt` events in the
-  existing `transaction.events` topic (TRAIN, offsets 0..295270) is not verified by this document;** verification is
-  pending a separately approved read-only extraction (`docs/architecture/rev1.9_decision_register.md`, DEC-3, E5).
+  existing `transaction.events` topic (TRAIN, offsets 0..295270)** is **consistent with** this rule and with CSV order
+  on its TRAIN rows (E5, 2026-12-19; the two coincide on this data); which program produced the topic is not
+  established (`docs/architecture/rev1.9_decision_register.md`, DEC-3).
 
 ### 5.4 Invalid and skipped messages — fatal conditions and restart-and-replay (D5)
 * A message that fails decoding (malformed JSON, missing/null/wrongly-typed field, out-of-range

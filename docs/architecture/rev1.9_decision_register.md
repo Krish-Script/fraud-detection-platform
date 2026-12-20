@@ -21,6 +21,14 @@ events in the existing `transaction.events` topic, which stays unverified pendin
 The no-topic fingerprint shortcut is ruled out. Companion text for inter-service §5.3 is in Appendix A2 and has been
 applied to `inter_service_data_contract.md`.
 
+**Change note, 2026-12-20.** Milestone 6 Steps C and D are recorded. (1) DEC-3 stays OPEN for the historical producer
+provenance of the existing `transaction.events` topic; the `r01` scratch replay, the 20/20 cap-boundary parity on it,
+and the read-only E5 on the existing topic are recorded as passed sub-checks with their limits. (2) DEC-5 stays FROZEN
+as policy; the stream-parity gate passed on `r01`, and the first VALIDATION evaluation was executed (ordinal 1,
+`eval-20261220T112844Z-4e625c3f-v1`, one VALIDATION look consumed). (3) DEC-6 gains a note that Stage 1 aggregate label
+statistics for the VALIDATION window were visible. No feature definition, threshold, hyperparameter or model artifact
+changed. FINAL HOLDOUT is untouched.
+
 ---
 
 ## 1. Summary table
@@ -29,9 +37,9 @@ applied to `inter_service_data_contract.md`.
 |---|---|---|---|---|
 | DEC-1 | Decouple `feature_contract_version` from the document revision (B-2)? | **APPROVED — Alternative A (B-2), prospective.** Current serving version remains `"1.8"` | Documentation only: inter-service §6 and feature-contract changelog convention | No code, artifact, test, Kafka or replay changes authorized |
 | DEC-2 | Segment set: quartiles (Q) or Stage 1 `amount_bucket` (S)? | **REVISED → S.** Keep all four Stage 1 buckets verbatim; drop Q | Only §F | No. Under S the quartile script is not needed |
-| DEC-3 | How does the replay order equal `TransactionDT` events? | **OPEN, narrowed.** (a) Future and scratch runs: `(TransactionDT asc, numeric TransactionID asc)` per committed `ReplayPlanner` — settled. (b) Existing `transaction.events` topic: unverified until E5 is approved and run. Generic D-2′ retained | No. D-2′ is generic and approvable | Only for parity claims on the existing topic's D.1 cap-boundary rows (20 rows: 10 TRAIN, 10 VALIDATION; 16 value-sensitive) |
+| DEC-3 | How does the replay order equal `TransactionDT` events? | **OPEN (historical producer provenance only).** (a) Committed producer rule `(TransactionDT asc, numeric TransactionID asc)`; the `r01` scratch replay verified against it. (b) Existing topic: order consistent with the rule and with CSV order (E5); producing program not established. Generic D-2′ retained | No | No. Blocks only naming a rule for the historical topic in D-2 / §5.3 |
 | DEC-4 | Numerical comparison regimes | **Tier-1 bit-identity: LOCKED. `freq_*` exact: LOCKED. `B_row`: PROVISIONAL** (hand-derived, not independently validated, non-gating). No z-score tolerance frozen | Only E-1″'s `B_row` status, which is stated as provisional | No. Does not block E-1″ numbers or the comparison harness |
-| DEC-5 | Fit before stream parity, or gate VALIDATION labels behind parity? | **FROZEN.** Build and fit now; load VALIDATION labels only after parity or a written waiver | No. E-3b text is approvable (DEC-5 frozen) | Yes, for the first VALIDATION evaluation |
+| DEC-5 | Fit before stream parity, or gate VALIDATION labels behind parity? | **FROZEN (policy).** Gate passed (`r01`); VALIDATION evaluation ordinal 1 executed 2026-12-20 | No | No. Further VALIDATION looks are ledgered; FINAL HOLDOUT stays sealed |
 | DEC-6 | Where does the Stage 1 / W3 disclosure live? | **FROZEN.** §E note; §A stays unchanged | No. E-5 text is approvable (DEC-6 frozen) | No |
 | DEC-7 | Which inter-service document is the source of truth? | **RESOLVED.** Consolidated Draft 2 approved; `inter_service_data_contract.md` is canonical. | No | No |
 | DEC-8 | Is the `N=0 → NaN` rule acceptable as drafted? | Yes, provisional, with a measured row count | No (approve C-1 as provisional) | No |
@@ -142,25 +150,45 @@ delayed-label feed is specified. `has_identity_info` (as `identity_info_present`
 
 ---
 
-### DEC-3 — Replay tie-break (U-1) — **OPEN, narrowed 2026-12-12**
+### DEC-3 — Replay tie-break (U-1) — **OPEN (historical producer provenance only), updated 2026-12-20**
 
 **Exact question.** In what order does the replay planner publish events with equal `TransactionDT`, both for
 the run that produced the existing `transaction.events` and for any future scratch run?
 
-**Status: OPEN, narrowed into two statements that must not be conflated.**
+**Status: OPEN, historical producer provenance only (updated 2026-12-20).**
 
-- **(a) Rule for all future and scratch simulator runs — SETTLED by committed code.** Events are published in
-  `(TransactionDT ascending, numeric TransactionID ascending)` order, implemented by `ReplayPlanner.ORDER` with
-  `CsvValues::compareCanonicalIds`. Source: `services/transaction-gateway-java/src/main/java/com/frauddetection/gateway/replay/ReplayPlanner.java`
-  at commit `22d37c6e486df4cf2cc8365ec70d0caa5164114e`, git blob SHA-1 `70eb03909660f435cd37639617c80170dd5fbb3f`.
-  This is a producer-side simulator rule. It is not a Kafka property, and it is not the consumer's processing key,
-  which remains `(transaction_dt, kafka_offset)`.
-- **(b) Order of equal-`TransactionDT` events in the existing `transaction.events` topic — UNVERIFIED.** The planner
-  source in the working tree when that topic was built was uncommitted, and nothing recorded from the live run
-  establishes what it did (gaps below). Verification needs the read-only extraction E5, which requires separate explicit approval.
-
-On TRAIN+VALIDATION the two candidate rules, CSV order and `(TransactionDT, TransactionID)` order, emit identical
-sequences (0 divergences). So (b) is *expected* to hold. Expected is not verified, and this register does not claim it.
+- **(a) Producer rule: SETTLED by committed code.** Events are published in `(TransactionDT asc, numeric TransactionID asc)`
+  order by `ReplayPlanner.java` (`ReplayPlanner.ORDER` with `CsvValues::compareCanonicalIds`), git blob
+  `70eb03909660f435cd37639617c80170dd5fbb3f`. The file was **first committed** in `22d37c6e486df4cf2cc8365ec70d0caa5164114e`
+  (2026-12-12), the only commit that touches it, and the blob is **unchanged** at the `r01` scratch-run commit `e1eea62` and
+  at `05bb621`. `22d37c6` postdates the October 2026 creation of the existing topic, so this commit date says nothing about
+  what produced that topic.
+- **`r01` scratch replay: PASSED, scope limited to the scratch topic.** The simulator at `e1eea62` published 442,905
+  TRAIN+VALIDATION rows to `m6scratch-events-r01`; the captured order equals the rule (`order.stream_equals_dt_id_rule: true`;
+  `experiments/ledger/parity-r01.json`, LF sha256 `8e00e5cc2ccc56ffc63df0ffe6e88591138bd4027a5ef3c283960df6b4618d51`). On this
+  scratch stream the 20 D.1 cap-boundary rows verify 20/20 (10 TRAIN, 10 VALIDATION; 16 value-sensitive: 10 TRAIN,
+  6 VALIDATION). On this dataset CSV order and `(dt, id)` order coincide, so this check does not discriminate between those
+  two rules.
+- **(b) Existing `transaction.events` topic: consistent, provenance not established.** E5 (read-only, 2026-12-19,
+  `experiments/diagnostics/e5_transaction_events_order.json`, sha256
+  `480b8f33d4e390fe1a61f63b7c0333c3abdecbe23e74b63557db625846ed90f4`): 295,270 records, offsets 0..295,269, no gaps,
+  duplicates or malformed rows; pre-scan and post-scan fingerprint
+  `db290ebb73e09ad1cb9ff1b8650658067e097b9ca92bf0f61e4b0cf27c02a460`; observed order equals both raw CSV order and
+  `(TransactionDT, numeric TransactionID)` order; all 9,192 multi-row tie groups ascend by numeric id. **E5 cannot
+  distinguish CSV order from `(dt, id)` order, because they coincide on this data, and cannot identify which program
+  produced the topic.** The report key `topic_matches_committed_producer_rule` means "consistent with". E5 covers TRAIN
+  only; the topic holds no VALIDATION rows. The comparison with the 2026-11-04 fingerprint was a partial 12-of-64-hex match:
+  partial evidence of no change, not byte-identity; the full 2026-11-04 digest is unrecoverable.
+- **Consequence for results.** Because every tie group on the topic's TRAIN rows is ordered identically under either
+  candidate rule, no TRAIN-row feature value depends on which rule produced the topic.
+- **Remaining to close.** Which code produced the October topic. The LF-normalized SHA-256
+  `3a2bf04a7354afd783fa9bbdd6d7d8d63eac30fd8c7904609c56c82a2c556b55` (which equals the LF sha256 of the committed
+  `ReplayPlanner.java` at `22d37c6`, recomputed 2026-12-20) was measured on the working-tree file inspected in December 2026
+  prior to commit `22d37c6`, **not** captured during the October 2026 replay; it therefore does not independently verify
+  which source ran in October. The only recovered `Plan:` line (`csv already chronological=true`, 9,460 tied rows) is from a
+  dry run.
+- Generic D-2′ is retained. No named rule is added to D-2 for the historical topic. The consumer key stays
+  `(transaction_dt, kafka_offset)`.
 
 **What is established.**
 - **[Certain]** Contract §5.3 defines the consumer key `(transaction_dt, kafka_offset)`. It defines no simulator tie-break until the companion text in Appendix A2 is applied.
@@ -168,25 +196,25 @@ sequences (0 divergences). So (b) is *expected* to hold. Expected is not verifie
 - **[Certain]** The tie-break is a rule introduced by the project, described in the source as a "documented gap-fill". The contract did not define it.
 - **[Certain]** Offline comparison on TRAIN+VALIDATION: CSV order and `(TransactionDT, TransactionID)` order produce identical sequences, 0 divergences.
 - **[Certain]** `transaction.events` holds TRAIN only (offsets 0..295270). VALIDATION tie order cannot be read from it; for VALIDATION, statement (a) is the only source.
-- **[Certain, reported]** The planner source present at replay time had a line-ending-normalised SHA-256 of `3a2bf04a7354afd783fa9bbdd6d7d8d63eac30fd8c7904609c56c82a2c556b55`, which differs from the earlier delivered copy (`5b313715a0a98c0450f75457b220b62ea539489b7b3908553926fe15edb01e18`). The visible differences are Javadoc bullet markers only; the two files were not byte-diffed.
+- **[Certain, clarified 2026-12-20]** The working-tree `ReplayPlanner.java` inspected in December 2026 (and committed unchanged in `22d37c6`) has LF-normalized SHA-256 `3a2bf04a7354afd783fa9bbdd6d7d8d63eac30fd8c7904609c56c82a2c556b55`, which differs from the earlier delivered copy (`5b313715a0a98c0450f75457b220b62ea539489b7b3908553926fe15edb01e18`; visible differences are Javadoc bullet markers only, not byte-diffed). Because this hash was measured in December 2026 rather than captured during the October 2026 replay, it does not independently prove what ran in October.
 - **[Certain, reported]** The only recovered `Plan:` line (`csv already chronological=true, rows tied with previous dt=9460`) is from a dry run. No console log of the live replay was saved.
 
 **Evidence status.**
 
 | # | Evidence | Status |
 |---|---|---|
-| E1 | Replay-time `ReplayPlanner.java` against the delivered copy | **Inconclusive.** Hashes differ; difference described as Javadoc-only but not byte-diffed |
+| E1 | Replay-time `ReplayPlanner.java` against the delivered copy | **Inconclusive.** `3a2bf04a…` equals the committed `22d37c6` blob's LF sha256, but was measured on the December 2026 working tree rather than captured at October replay time; differs from earlier copy `5b313715…` (not byte-diffed) |
 | E2 | `CsvValues`, `ReplayPlannerTest`, `TransactionCsvReader` | **Done.** Behaviour as described |
 | E3 | Live-run `Plan:` console line | **Gap.** Dry-run line only |
 | E4 | CSV order vs ascending `TransactionID` in equal-`dt` groups | **Done: 0 divergences.** The two candidate rules coincide on this data; this does not show which one was used |
-| E5 | Read-only extraction of the `transaction_id` sequence inside equal-`dt` runs of `transaction.events` | **Not run.** Needs separate explicit approval. This is the only way to verify the existing topic |
+| E5 | Read-only extraction of the `transaction_id` sequence inside equal-`dt` runs of `transaction.events` | **Done 2026-12-19.** Consistent with the committed rule and with CSV order; cannot separate them; TRAIN only |
 | — | Recompute the topic fingerprint offline | **Ruled out.** `kafka-topic-fingerprint/v1` (`validate_kafka_replay_v2.py`, lines 79 and 253–304) hashes partition, offset, value length and the raw JSON value bytes, and the values contain publish-time fields, so it cannot be recomputed from the CSV |
 
 **How much it matters [Certain by code reading plus measurement].** Tie order affects only D.1, and only when the
 `K_HIST`-th and `(K_HIST+1)`-th most recent strict priors share a `TransactionDT`. D.2, D.3 and the §C expanding count
 ignore it (strict `<`). The Step 4 B6 report records **20** such cap-boundary rows: **10 in TRAIN and 10 in VALIDATION**.
-Of the 20, **16 are value-sensitive** (the tied priors have different amounts; max `|Δz|` = 0.003138, `TransactionID`
-3177304). The TRAIN versus VALIDATION split of the 16 is not yet recorded; the Milestone 6 builder reports it.
+Of the 20, **16 are value-sensitive** (10 TRAIN, 6 VALIDATION; the tied priors have different amounts; max `|Δz|` = 0.003138, `TransactionID`
+3177304; reported by the Milestone 6 builder and verified 20/20 on scratch run `r01`).
 E5 can verify only the TRAIN-resident rows, because the topic holds TRAIN only.
 
 **Classification note (confirmed 2026-12-13).** The simulator tie-break text in inter-service §5.3 documents the
@@ -208,8 +236,8 @@ comment-only correction would change the blob SHA-1 recorded above; if it is mad
 | Close DEC-3 now | Asserts that the existing topic follows the committed comparator, with the replay-time source hash unmatched and no live-run log. If wrong, the contract and the topic disagree on rows that change D.1. |
 | Run E5 first, then close | Verifies (b) for the TRAIN-resident rows at the cost of one read-only topic scan and an explicit approval. Still does not cover VALIDATION, which relies on (a). |
 
-**Blocks.** Revision 1.9 approval: no (D-2′ is generic). Milestone 6 builder: no; it takes an explicit order-key
-parameter and reports the cap-boundary rows. Parity claims for the cap-boundary rows against the existing topic: yes, until E5.
+**Blocks.** Revision 1.9 approval: no (D-2′ is generic). Milestone 6 builder, stream parity and the first VALIDATION
+evaluation: no (completed). Naming a rule for the historical topic in D-2 / inter-service §5.3: yes.
 
 ---
 
@@ -337,11 +365,20 @@ only after the parity gate has passed, or after a written waiver.**
 - E-3b text: approvable now. The rule it states is the gate; loading VALIDATION labels remains blocked until stream parity passes or a written waiver is recorded.
 - Step 3: not blocked.
 
+**Execution record (2026-12-20).**
+- **Gate.** The stream-parity gate **passed** for matrix `4e625c3f07fecd4b8d8804c7e5c49bc9e320610175e51fbd1373ebcd9c4629aa` on scratch run `r01`: gate record `experiments/ledger/gate-stream-parity-r01.json` (sha256 `3b76ac95ea919d9e1f7cb8dbd5bad2f03efd7456a22a9c2e351790192252fee2`) → `parity-r01` (LF sha256 `8e00e5cc2ccc56ffc63df0ffe6e88591138bd4027a5ef3c283960df6b4618d51`), commit `05bb621`. Scope: Tier-1 engine == M, bit-exact, for the audited toolchain; engine == offline matrix on every field except TRAIN `freq_*`; TRAIN `freq_*` claimed only as engine == M(frozen table); 20/20 cap-boundary rows.
+- **Evaluation.** `training.evaluate` ran once on VALIDATION: `eval-20261220T112844Z-4e625c3f-v1` (file sha256 `ad094276f91c0e13582ee21dc2b382430d72a414d0ff68cb945778197b6974dc`), `validation_evaluation_ordinal 1`, code commit `05bb6210efa593b9dfa00a878eef35dd23236b08` (clean), model `966bede5e7f89d05f9e8cf95d8e5fcce7895f982de6c599ab62ef48420ea1a36`, `threshold null`. **One VALIDATION look is consumed.** Overall on VALIDATION (n = 147,635, 5,669 fraud, prevalence 3.8399%): ROC-AUC 0.7889, average precision 0.1643. Six predefined descriptive cells, all above the 30-fraud floor, reconcile to the overall counts. These numbers describe this model on this window only: there is no comparator, no threshold-dependent result, and they support no improvement, drift or retraining claim.
+- **FINAL HOLDOUT.** Untouched. In ordinal 1 no FINAL HOLDOUT label field was indexed, parsed, retained or used (basis: source, a unit test and a label count equal to the VALIDATION row count; the CSV lines were tokenized as text; the ledger fields `final_holdout.*` are constants, not measurements). The final holdout stays sealed until development is complete and is evaluated once.
+- **Not independently verified by the reviewer:** the raw topic dumps, describe files and cleanup snapshots from `r01`, the engine binary, the model bytes, and `prediction_vector_sha256`.
+- **Standing rule.** Every further VALIDATION evaluation is a new ledger entry with the next ordinal. Repeated use is a possible source of optimistic bias (lock 7).
+
 ---
 
 ### DEC-6 — Stage 1 / W3 disclosure placement (U-6) — FROZEN
 
 **Status: FROZEN — disclosure placed in §E.** The LOCKED §A section remains unchanged. E-5 text is approvable; this decision no longer blocks it.
+
+**Addendum, 2026-12-20.** Stage 1 also computed aggregate label statistics for the window that corresponds to VALIDATION (for example the `very_high_>500` fraud rate 6.0842%, which equals the ordinal 1 cell rate). No VALIDATION model predictions or metrics existed before ordinal 1. This does not breach lock 7, which permits development use of VALIDATION, but VALIDATION must not be described as label-naive.
 
 **Exact question.** Where does the note that Stage 1 computed aggregate label statistics for W3 live?
 
@@ -420,9 +457,9 @@ The Revision 1.5 correction addendum remains unchanged.
 | E-2 model-input boundary | **Approvable now** | The per-version input list lives in the model spec |
 | E-3a holdout switch and ledger | **Approvable now** | Split from E-3 (Appendix A3) |
 | E-4 point-in-time property tests | **Approvable now** | — |
-| D-2 | **Approvable as D-2′** (generic wording) | Generic wording retained. The rule for future runs is recorded in inter-service §5.3 (DEC-3 (a)); provenance of the existing topic (DEC-3 (b)) is pending E5 |
+| D-2 | **Approvable as D-2′** (generic wording) | Generic wording retained. The rule for future runs is recorded in inter-service §5.3 (DEC-3 (a)); E5 ran 2026-12-19 (consistent with committed rule and CSV order on TRAIN; producing program remains unestablished, DEC-3 (b)) |
 | E-1 | **Approvable as E-1″** (Appendix A1) | `B_row` is stated PROVISIONAL; nothing in E-1″ gates on it |
-| E-3b VALIDATION-label gate | **Approvable now** | DEC-5 frozen; loading VALIDATION labels remains gated on stream parity or waiver |
+| E-3b VALIDATION-label gate | **Approvable now** | DEC-5 frozen; loading VALIDATION labels remains gated on stream parity or waiver (gate passed 2026-12-19 on `r01`; ordinal 1 executed 2026-12-20) |
 | E-5 disclosure | **Approvable** | DEC-6 placement is §E |
 | §F segments | **Approvable under Option S** | DEC-2 (Appendix A4); `MIN_FRAUD_PER_CELL` = 30 DRAFT |
 | B-2 §6 row | **Approved; documentation updates recorded** | DEC-1 and DEC-7 |
@@ -451,9 +488,9 @@ The Revision 1.5 correction addendum remains unchanged.
 
 > - **Historical population:** the entity's strictly-prior transactions (strict PIT, above), capped to the `K_HIST` most recent of them, where "most recent" follows the processing order `(TransactionDT, emission order)`. Transactions with equal `TransactionDT` are ordered by the order in which the replay emitted them (inter-service contract §5.3). The tie order matters only when the `K_HIST`-th and `(K_HIST+1)`-th most recent strict priors have equal `TransactionDT`; every other D.1–D.3 output is independent of the relative order of tied transactions. The replay's ordering rule for equal `TransactionDT` is stated in inter-service §5.3 once established. Offline implementations must use the same total order. `K_HIST` default **500** — **DRAFT**.
 
-Companion text for inter-service §5.3 (DEC-3 narrowed 2026-12-12; applied to `inter_service_data_contract.md`):
+Companion text for inter-service §5.3 (DEC-3 narrowed 2026-12-12, updated 2026-12-20 after E5; applied to `inter_service_data_contract.md`):
 
-> **Simulator tie-break (producer side).** The simulator publishes events in `(transaction_dt` ascending, numeric `transaction_id` ascending`)` order: events with equal `transaction_dt` are ordered by numeric `transaction_id` (`CsvValues::compareCanonicalIds`; ids are canonical decimal strings). This is a simulator rule, not a Kafka property, and it is not the consumer's processing key, which remains `(transaction_dt, kafka_offset)`. It applies to simulator runs made with `ReplayPlanner.java` at git commit `22d37c6e486df4cf2cc8365ec70d0caa5164114e` (git blob `70eb03909660f435cd37639617c80170dd5fbb3f`) and to later runs that keep this comparator. It does not change any D.2, D.3 or §C value; it determines D.1 only where the `K_HIST`-th and `(K_HIST+1)`-th most recent strict priors share a `transaction_dt` (20 rows on TRAIN+VALIDATION). **The order of equal-`transaction_dt` events in the existing `transaction.events` topic (TRAIN, offsets 0..295270) is not verified by this document;** verification is pending a separately approved read-only extraction (decision register DEC-3, E5).
+> **Simulator tie-break (producer side).** The simulator publishes events in `(transaction_dt` ascending, numeric `transaction_id` ascending`)` order: events with equal `transaction_dt` are ordered by numeric `transaction_id` (`CsvValues::compareCanonicalIds`; ids are canonical decimal strings). This is a simulator rule, not a Kafka property, and it is not the consumer's processing key, which remains `(transaction_dt, kafka_offset)`. It applies to simulator runs made with `ReplayPlanner.java` at git commit `22d37c6e486df4cf2cc8365ec70d0caa5164114e` (git blob `70eb03909660f435cd37639617c80170dd5fbb3f`) and to later runs that keep this comparator. It does not change any D.2, D.3 or §C value; it determines D.1 only where the `K_HIST`-th and `(K_HIST+1)`-th most recent strict priors share a `transaction_dt` (20 rows on TRAIN+VALIDATION). **The order of equal-`transaction_dt` events in the existing `transaction.events` topic (TRAIN, offsets 0..295270)** is **consistent with** this rule and with CSV order on its TRAIN rows (E5, 2026-12-19; the two coincide on this data); which program produced the topic is not established (decision register DEC-3).
 
 ### A3 — E-3 split
 
