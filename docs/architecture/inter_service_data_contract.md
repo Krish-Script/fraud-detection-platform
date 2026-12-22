@@ -7,10 +7,11 @@ open are listed in §4.1; no implementation may rely on an item listed there.
 **Depends on:** `docs/architecture/feature_contract.md` (serving version 1.8, document revision 1.9), Stage 1 decision record (Option B, locked).
 
 **Scope:** the two Kafka-adjacent payloads that cross service boundaries:
-`transaction.events` (Java → C++) and `feature.vector` (C++ → Python), plus the
-transport semantics that apply to them (§5). This document does not define Mongo
-document schemas, REST API contracts, the Python → Java prediction path, or any payload
-used purely within a single service.
+`transaction.events` (Java → C++) and `feature.vector` (C++ → Java), plus the
+transport semantics that apply to them (§5), and the Java → Python scoring call that
+consumes `feature.vector` (§4.2). This document does not define Mongo document schemas,
+REST API contracts other than that scoring call, or any payload used purely within a
+single service.
 
 ---
 
@@ -109,7 +110,7 @@ by `identity_metadata_present` (see §3).
 
 ## 2. `feature.vector` Schema
 
-**Producer:** C++ Feature Engine. **Consumer:** Python Inference Service.
+**Producer:** C++ Feature Engine. **Consumer:** Java Gateway, which forwards each message's bytes unmodified to the Python Inference Service for scoring (§4.2).
 
 **v1 payload (fields the engine can actually populate today):**
 
@@ -254,8 +255,8 @@ encoder refuses (throws) rather than emit them.
    The schema fields and validation rules are being reviewed and approved
    individually. Do not mark D7 fully approved until the complete Section 5.7
    review receives final sign-off.
-4. **Python → Java prediction path** (HTTP vs. topic, idempotency on Java's side) — outside this
-   document, not yet defined.
+4. ~~**Python → Java prediction path** (HTTP vs. topic, idempotency on Java's side)~~
+   **CLOSED — §4.2 (Milestone 7).** Java consumes `feature.vector` and calls Python over HTTP.
 5. **`event_id` format.** Contract says UUID; the Draft 1 example is elided. The codec currently
    requires only a non-empty string.
 6. **README (methodology lock 6).** Must acknowledge that production would need partition-aware
@@ -268,6 +269,52 @@ encoder refuses (throws) rather than emit them.
    placeholder is an ordinary vocabulary entry, contributing to `N`, `K`,
    and `count(v)`. It does not add `addr2` to the composite entity key.
    The offline generator and C++ loader must use the same convention.
+
+### 4.2 Java → Python scoring path (closes §4.1 item 4; Milestone 7)
+
+**Decision (option B).** Java consumes `feature.vector` and calls the Python Inference Service over
+synchronous HTTP. Python does not consume Kafka, holds no offset state and writes nothing. Java owns the
+consumer loop, retries, the fraud decision and MongoDB persistence (§5.5); Python returns a probability and
+provenance only, and never a decision, a threshold or an `is_fraud` field. No third topic is introduced
+(§0.1 item 1). This supersedes the consumer designation `(C++ → Python)` in §0.1 item 1. It is a
+documentation change: `feature_contract_version` stays `"1.8"` and `schema_version` stays `"1.0.0"`.
+
+**`POST /v1/score`.**
+* **Request body:** the exact value bytes of the Kafka record, forwarded without re-serialisation (a Java
+  deserialise/serialise round trip could change a double's text). `Content-Type` is not used. Python parses the
+  raw bytes itself rather than using framework body binding:
+  * strict UTF-8 JSON; top-level object; at most 65,536 bytes;
+  * a duplicate object key anywhere is rejected; the tokens `NaN`, `Infinity`, `-Infinity` are rejected; a
+    literal that overflows a double (`1e999`) is rejected;
+  * the 22 fields of §3 are required; unknown extra keys are ignored;
+  * a float field (the six `freq_*`, `transaction_amt`, `amount_zscore_vs_entity_history`) must be a float
+    literal: `1` is rejected, `1.0` is accepted. A count or `transaction_dt` must be a JSON integer, a
+    boolean must be `true`/`false`, `card4` must be a string or `null`;
+  * invariants: each `freq_*` is in (0, 1] (it equals 1.0 when `K` = 1); `amount_zscore_vs_entity_history` is
+    `+0.0` when `entity_amount_history_sufficient` is `false`; when `entity_has_prior_txn` is `false`,
+    `time_since_entity_last_txn_seconds` is `-1` and both counts are `0`; when it is `true`,
+    `time_since_entity_last_txn_seconds` is at least `0`; counts are at least `0`.
+* **Check order:** the three version fields are examined first, then everything else.
+* **200:** `transaction_id`, `fraud_probability` (float64 `predict_proba[:, 1]`), `model_id` (the fit run id),
+  `model_sha256`, `feature_contract_version`, `frequency_table_version`, `scoring_schema_version`
+  (`"1.0.0"`). There is no clock field, so the same bytes against the same model give the same response bytes.
+* **422** `{"error":"invalid_request","detail":...}`: this message is bad. Java skips it, logs it and counts it,
+  and advances its offset.
+* **409** `{"error":"version_mismatch","detail":...}`: the message is well-formed but `schema_version` has a major
+  other than `1`, `feature_contract_version` is not `"1.8"`, or `frequency_table_version` is not the label
+  paired with the loaded model (§5.7.3). This is systemic: Java stops consuming and does not commit the offset.
+* **5xx, timeout or connection error:** Java retries with bounded backoff, then stops consuming without
+  committing the offset.
+
+**`GET /health`.** `200` only after startup verification has succeeded (the service exits at startup on any
+failure and never serves from unverified artifacts). The body carries `model_id`, `model_sha256`,
+`card4_vocabulary_sha256`, `fit_ledger_sha256_lf`, `frequency_table_version`, `frequency_table_sha256`,
+`feature_contract_version`, `scikit_learn_version` and `scoring_schema_version`.
+
+**Idempotency.** `POST /v1/score` is a pure function; Python has no idempotency obligation. Java's obligations
+(§5.2): upsert the prediction by `transaction_id`; commit the Kafka offset only after the upsert; the engine
+re-emits every vector on each restart, so Java checks for an existing prediction before re-scoring; treat a
+response whose `transaction_id` differs from the request's as an error.
 
 ---
 
@@ -454,8 +501,7 @@ The loader must fail closed: if any check fails, it must report a clear error an
   simple.
 * Treat the artifact as **binary** in git (`*.json -text` for this file, or a dedicated extension): a CRLF
   conversion changes the digest.
-* **Out of V1 scope:** the Python inference service verifying label/digest against the model version (V2 model
-  versioning); a digest on the wire.
+* **Milestone 7 clarification:** the Python inference service checks the wire `frequency_table_version` *label* against the label recorded in the fit ledger of the single model it has loaded (§4.2; a mismatch is a 409). **Out of V1 scope:** a multi-model registry, the service verifying the table's SHA-256 digest, and a digest on the wire (V2 model versioning).
 
 The loader must finish all artifact validation, including an optional expected-hash
 check, before it starts consuming transactions or mutating feature-engine state.
