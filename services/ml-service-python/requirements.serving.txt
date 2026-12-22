@@ -1,0 +1,16 @@
+# Serving superset of requirements.txt (Milestone 7). requirements.txt / requirements.lock.txt are left byte-identical:
+# the fit and evaluation ledgers pin the lockfile's SHA-256 and evaluate.py refuses to run if it changes.
+# Everything below is a direct pin; uvicorn and httpx are the only additions (httpx is needed only by the test client).
+fastapi==0.135.3
+joblib==1.5.2
+narwhals==2.5.0
+numpy==2.2.6
+pandas==2.3.2
+pydantic==2.12.5
+pytest==9.0.2
+scikit-learn==1.9.0
+scipy==1.17.0
+starlette==1.0.0
+threadpoolctl==3.6.0
+uvicorn==0.58.0
+httpx==0.29.0
