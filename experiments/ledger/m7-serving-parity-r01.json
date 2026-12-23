@@ -1,0 +1,265 @@
+{
+  "arithmetic_rules": {
+    "floats": "IEEE-754 bit patterns, sign of zero included",
+    "tolerances": "none"
+  },
+  "checks": [
+    {
+      "detail": {
+        "lockfile_sha256_lf": "a564a85baa4a0443391679cc5ed74cb4c4ec66a5d029e91dc90af125806dc1ee",
+        "lockfile_sha256_raw": "ece96315cc2393471b983c98f030c725fcb5b9c1cbb2865847798caf0f101896",
+        "pinned_packages": 32
+      },
+      "gating": true,
+      "id": "S0.env",
+      "name": "installed packages match requirements.serving.lock.txt",
+      "passed": true
+    },
+    {
+      "detail": {
+        "matrix_sha256": "4e625c3f07fecd4b8d8804c7e5c49bc9e320610175e51fbd1373ebcd9c4629aa"
+      },
+      "gating": true,
+      "id": "S1.parity_ledger",
+      "name": "stream-parity ledger pinned, passed, label-free, matrix and row counts as expected",
+      "passed": true
+    },
+    {
+      "detail": {
+        "prediction_vector_sha256": "c515a9cce599d41c865c92ca611107fb6a9cece020fb4e9fcaaa559d657db57b"
+      },
+      "gating": true,
+      "id": "S1.eval_ledger",
+      "name": "evaluation ledger pinned; recorded prediction hash equals the expected hash",
+      "passed": true
+    },
+    {
+      "detail": {
+        "fingerprint": "6760606da73f33e2735673788f79f751f1865dd7b210fcf3d09f08d437e02129",
+        "records": 442905,
+        "sha256": "df3e2de28c1ecc2d7016d30c6a5460d0dc2936814690998ce7a867aef48ea529"
+      },
+      "gating": true,
+      "id": "S1.dump",
+      "name": "features dump hash pinned; meta consistent; bound to the dump the parity run verified",
+      "passed": true
+    },
+    {
+      "detail": {
+        "card4_vocabulary_sha256": "e4f44697d3dbcd980b67bf7eeec0b7699ec803a7577586e03a8584f1c3d5cdfd",
+        "frequency_table_version": "freq-c1.8-a1-dd3be4cac0ce",
+        "model_id": "fit-20261214T145932Z-4e625c3f",
+        "model_sha256": "966bede5e7f89d05f9e8cf95d8e5fcce7895f982de6c599ab62ef48420ea1a36",
+        "scikit_learn_version": "1.9.0"
+      },
+      "gating": true,
+      "id": "S3.health",
+      "name": "service started, verified artifacts, /health is 200",
+      "passed": true
+    },
+    {
+      "detail": {
+        "records": 442905
+      },
+      "gating": true,
+      "id": "S2.parse",
+      "name": "every dump record accepted by the serving validator",
+      "passed": true
+    },
+    {
+      "detail": null,
+      "gating": true,
+      "id": "S2.ids",
+      "name": "every transaction_id is a canonical decimal string",
+      "passed": true
+    },
+    {
+      "detail": {
+        "first_violation_offset": null
+      },
+      "gating": true,
+      "id": "S2.order",
+      "name": "stream strictly increasing in (transaction_dt, numeric transaction_id)",
+      "passed": true
+    },
+    {
+      "detail": {
+        "first_offset": 295270,
+        "last_offset": 442904,
+        "rows_in_window": 147635
+      },
+      "gating": true,
+      "id": "S2.window",
+      "name": "VALIDATION rows (dt in window) are exactly the tail offsets",
+      "passed": true
+    },
+    {
+      "detail": {
+        "stream_rows": 442905,
+        "validation_rows": 147635
+      },
+      "gating": true,
+      "id": "S2.counts",
+      "name": "stream and window row counts",
+      "passed": true
+    },
+    {
+      "detail": {
+        "computed": "c515a9cce599d41c865c92ca611107fb6a9cece020fb4e9fcaaa559d657db57b",
+        "expected": "c515a9cce599d41c865c92ca611107fb6a9cece020fb4e9fcaaa559d657db57b",
+        "first5_bits": [
+          "0x3f904a1d42bfe4cf",
+          "0x3f793d890b639df6",
+          "0x3f86b446209c724d",
+          "0x3f99662351a2821e",
+          "0x3f7ad0806f333d80"
+        ],
+        "last5_bits": [
+          "0x3f8c9f8e895afbdc",
+          "0x3f9b873119dd0231",
+          "0x3f746fde17eb9a10",
+          "0x3f7f5022391fcd32",
+          "0x3f75da10b41e334d"
+        ],
+        "n": 147635
+      },
+      "gating": true,
+      "id": "A.hash",
+      "name": "Tier A: batch prediction vector SHA-256 equals the evaluation ledger's",
+      "passed": true
+    },
+    {
+      "detail": {
+        "count": 10,
+        "transaction_ids": [
+          "3293164",
+          "3318115",
+          "3327103",
+          "3334905",
+          "3350075",
+          "3365350",
+          "3404797",
+          "3411578",
+          "3412030",
+          "3421337"
+        ]
+      },
+      "gating": true,
+      "id": "B.cap_rows",
+      "name": "VALIDATION cap-boundary rows located in the stream at the recorded positions",
+      "passed": true
+    },
+    {
+      "detail": {
+        "first_mismatches": [],
+        "mismatches": 0,
+        "sample_step": 997,
+        "sampled": 160
+      },
+      "gating": true,
+      "id": "B.single_row",
+      "name": "Tier B: single-row HTTP responses bit-identical to the batch vector",
+      "passed": true
+    },
+    {
+      "detail": {
+        "loaded": []
+      },
+      "gating": true,
+      "id": "L.no_labels",
+      "name": "no label/evaluation/training module was imported in this process",
+      "passed": true
+    }
+  ],
+  "created_utc": "2026-12-22T10:00:19Z",
+  "environment": {
+    "direct_pins_installed": {
+      "Pygments": "2.21.0",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "certifi": "2026.11.20",
+      "click": "8.5.1",
+      "colorama": "0.4.6",
+      "fastapi": "0.135.3",
+      "h11": "0.16.0",
+      "httpcore": "1.0.9",
+      "httpx": "0.29.0",
+      "idna": "3.22",
+      "iniconfig": "2.3.1",
+      "joblib": "1.5.2",
+      "narwhals": "2.5.0",
+      "numpy": "2.2.6",
+      "packaging": "26.4",
+      "pandas": "2.3.2",
+      "pluggy": "1.7.0",
+      "pydantic": "2.12.5",
+      "pydantic_core": "2.41.5",
+      "pytest": "9.0.2",
+      "python-dateutil": "4.0.0",
+      "pytz": "2026.6",
+      "scikit-learn": "1.9.0",
+      "scipy": "1.17.0",
+      "starlette": "1.0.0",
+      "threadpoolctl": "3.6.0",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.6",
+      "uvicorn": "0.58.0"
+    },
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.7"
+  },
+  "failed_gating_checks": [],
+  "harness": {
+    "git_commit": "f36a90a650d43d1697c8f2619036f80cdca26633",
+    "module_sha256_lf_normalized": "64c458ec42e4c8ebd1dfcdcc75970b6453ea0cbfe7a62570b01f97d034cdacef"
+  },
+  "inputs": {
+    "evaluation_ledger": {
+      "file": "eval-20261220T112844Z-4e625c3f-v1.json",
+      "sha256_lf": "ad094276f91c0e13582ee21dc2b382430d72a414d0ff68cb945778197b6974dc"
+    },
+    "features_dump": {
+      "file": "features.jsonl",
+      "sha256": "df3e2de28c1ecc2d7016d30c6a5460d0dc2936814690998ce7a867aef48ea529"
+    },
+    "features_meta": {
+      "file": "features.jsonl.meta.json",
+      "sha256": "f04c9b7a245c382d7cd1a6a42d007d0f86b52c7c2600014dadff37adab037c52"
+    },
+    "fit_ledger": {
+      "file": "fit-20261214T145932Z-4e625c3f.json",
+      "sha256_lf": "fc2cb73cf7f2a8c880805afbaa9154b4a1713740a9d1b9a71210b11ee01144cf"
+    },
+    "serving_lockfile": {
+      "file": "requirements.serving.lock.txt",
+      "sha256_lf": "a564a85baa4a0443391679cc5ed74cb4c4ec66a5d029e91dc90af125806dc1ee"
+    },
+    "stream_parity_ledger": {
+      "file": "parity-r01.json",
+      "sha256_lf": "8e00e5cc2ccc56ffc63df0ffe6e88591138bd4027a5ef3c283960df6b4618d51"
+    }
+  },
+  "kind": "m7_serving_parity",
+  "labels_loaded": false,
+  "run_id": "m7-serving-parity-r01",
+  "schema": "m7-serving-parity/v1",
+  "scope_note": "Label-free. Establishes that the serving path reproduces the ordinal-1 VALIDATION prediction vector bit-for-bit. Not a latency, TRAIN-window or model-quality result.",
+  "serving": {
+    "card4_vocabulary_sha256": "e4f44697d3dbcd980b67bf7eeec0b7699ec803a7577586e03a8584f1c3d5cdfd",
+    "feature_contract_version": "1.8",
+    "frequency_table_version": "freq-c1.8-a1-dd3be4cac0ce",
+    "model_id": "fit-20261214T145932Z-4e625c3f",
+    "model_sha256": "966bede5e7f89d05f9e8cf95d8e5fcce7895f982de6c599ab62ef48420ea1a36",
+    "scikit_learn_version": "1.9.0"
+  },
+  "status": "passed",
+  "windows": {
+    "stream_rows": 442905,
+    "train_rows": 295270,
+    "validation_dt_max": 11246605,
+    "validation_dt_min": 7306535,
+    "validation_rows": 147635
+  }
+}
