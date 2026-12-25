@@ -1,6 +1,9 @@
 spring:
   main:
     web-application-type: none        # no REST layer in this step
+  autoconfigure:
+    exclude:                          # MongoConfig creates the client, and only in scoring mode
+      - org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration
   kafka:
     bootstrap-servers: 127.0.0.1:9092 # docker-compose.yml HOST listener (host-run client)
     producer:
@@ -26,3 +29,24 @@ replay:
   publish-timeout-seconds: 120
   admin-timeout-seconds: 30
   max-in-flight: 1000                 # un-acked sends before the publisher waits for the oldest
+
+# M8 scoring consumer. Mutually exclusive with replay.enabled.
+# No defaults for scoring.topic, scoring.group-id, scoring.mongo.uri, scoring.mongo.database.
+scoring:
+  enabled: false
+  base-url: http://127.0.0.1:8000
+  stop-after-records: 0               # 0 = run until stopped
+  max-consecutive-422: 10             # contract 4.2: the Nth consecutive 422 stops, uncommitted
+  connect-timeout: 2s
+  request-timeout: 5s
+  retry-backoff: [500ms, 1s, 2s]      # 4 attempts in total
+  decision:                           # PLACEHOLDER, UNCALIBRATED: arbitrary, not taken from any evaluation
+    rule-id: placeholder-threshold-v0
+    threshold: 0.5
+  expected:                           # frozen V1 reference model
+    model-id: fit-20261214T145932Z-4e625c3f
+    model-sha256: 966bede5e7f89d05f9e8cf95d8e5fcce7895f982de6c599ab62ef48420ea1a36
+    feature-contract-version: "1.8"
+    frequency-table-version: freq-c1.8-a1-dd3be4cac0ce
+    frequency-table-sha256: 809ad0ef58cfc314284d692867ef24f4237b93d948da7a5a43b22c6f917b28bd
+    scoring-schema-version: "1.0.0"
