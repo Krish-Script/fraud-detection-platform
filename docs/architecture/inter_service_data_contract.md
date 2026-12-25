@@ -299,12 +299,28 @@ documentation change: `feature_contract_version` stays `"1.8"` and `schema_versi
   `model_sha256`, `feature_contract_version`, `frequency_table_version`, `scoring_schema_version`
   (`"1.0.0"`). There is no clock field, so the same bytes against the same model give the same response bytes.
 * **422** `{"error":"invalid_request","detail":...}`: this message is bad. Java skips it, logs it and counts it,
-  and advances its offset.
+  and advances its offset, subject to the circuit breaker below. A 422 with any other body is not this case:
+  Java stops consuming and does not commit the offset.
 * **409** `{"error":"version_mismatch","detail":...}`: the message is well-formed but `schema_version` has a major
   other than `1`, `feature_contract_version` is not `"1.8"`, or `frequency_table_version` is not the label
   paired with the loaded model (§5.7.3). This is systemic: Java stops consuming and does not commit the offset.
 * **5xx, timeout or connection error:** Java retries with bounded backoff, then stops consuming without
   committing the offset.
+
+**422 circuit breaker (Milestone 8).** A long run of rejected messages is more likely a systemic fault than
+a run of individually bad messages, so Java limits how many it will discard in a row.
+
+* The limit `N` is configurable (`scoring.max-consecutive-422`, default `10`, at least `1`).
+* In a run of consecutive 422 responses, records 1 to `N−1` are logged, counted and their offsets committed.
+* The `N`th is **not** committed: the consumer stops and the process exits non-zero.
+* The count returns to zero when Java commits a record that was not a 422: a 200 whose document was
+  persisted, or an existing matching document recognised without re-scoring.
+* The count is held in memory, per process. It is not persisted.
+* There is no automatic restart: the consumer must not be run under a restart policy. The operator inspects
+  the log and the uncommitted record before starting it again. Java cannot enforce this.
+* **A restart is the operator's authorisation to discard more records.** The count starts again at zero, so
+  the record that tripped the breaker is skipped and committed if it still returns 422, and each restart can
+  discard up to `N−1` records (that one included) before the consumer stops again.
 
 **`GET /health`.** `200` only after startup verification has succeeded (the service exits at startup on any
 failure and never serves from unverified artifacts). The body carries `model_id`, `model_sha256`,
@@ -419,6 +435,11 @@ will fail the same way.
 ### 5.5 Persistence
 * Java owns all MongoDB persistence (transactions, predictions, feature vectors alongside
   predictions). The C++ engine does not write to MongoDB; the `mongo_writer` stub is out of V1.
+* **Milestone 8 scope.** The scoring consumer reads only `feature.vector`. Of the transaction data it persists
+  what that message carries: `transaction_id`, `transaction_dt`, `transaction_amt`, `card4` and
+  `identity_info_present`. The raw fields `card1`, `card2`, `card3`, `card5`, `addr1`, `addr2` and the
+  metadata `event_id`, `event_published_at_utc` exist only in `transaction.events`; persisting them is out of
+  Milestone 8 scope.
 
 ### 5.6 Codec responsibilities
 * JSON (de)serialisation, wire validation and wire-only metadata
