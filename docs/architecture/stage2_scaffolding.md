@@ -1,10 +1,18 @@
 # Stage 2 Scaffolding — C++ Feature Engine & Java Gateway
 
-Status: skeleton only. No Kafka consumers/producers, no feature logic, no Spring controllers/services. Every file below is either an empty stub, a comment-only header, or a build-tool config file.
+Status: **SUPERSEDED (historical record).** Updated at Milestone 9.
+
+This described the initial skeleton and is kept unchanged below, apart from the "Superseded" notes.
+Do not use it as a description of the current code. For current state see the root `README.md`, the
+service READMEs, `inter_service_data_contract.md` and `m9_v1_scope.md`.
+
+Original status line: skeleton only. No Kafka consumers/producers, no feature logic, no Spring controllers/services. Every file below is either an empty stub, a comment-only header, or a build-tool config file.
 
 ---
 
 ## 1. Directory Trees
+
+> **Superseded:** the trees are the planned skeleton, not the current layout. The replay simulator now lives in the gateway's `replay/` package. The C++ `mongo_writer` is out of V1 (contract §5.5) and its source file is empty.
 
 ### 1.1 C++ Real-Time Feature Engine
 
@@ -116,6 +124,8 @@ this turn's ask.
 
 ## 2. Local Scaffolding Commands (PowerShell)
 
+> **Superseded:** do not run these. `New-Item -ItemType File -Force` overwrites existing files with empty ones.
+
 ### 2.1 C++ tree
 
 ```powershell
@@ -216,6 +226,8 @@ $files | ForEach-Object { New-Item -ItemType File -Force -Path $_ | Out-Null }
 
 ## 3. C++ Build Scaffolding
 
+> **Superseded:** dependencies are not managed by vcpkg (`vcpkg.json` is empty). CMake fetches GoogleTest (not Catch2), nlohmann/json and Google Benchmark, and finds an installed librdkafka. No MongoDB driver is used. The wire format is JSON.
+
 **Dependency management:** vcpkg, manifest mode (`vcpkg.json`), since this is a Windows dev machine and vcpkg integrates cleanly with CMake + MSVC/Ninja without requiring WSL. [Likely] this is the lowest-friction choice for your environment; Conan is a reasonable alternative if you already use it elsewhere.
 
 **Required external dependencies (for later implementation, listed now so the build config is real from day one):**
@@ -258,6 +270,8 @@ Source/include/test layout mirrors 1:1 (`include/feature_engine/X/Y.hpp` ↔ `sr
 
 ## 4. Java / Spring Boot Scaffolding
 
+> **Superseded:** the gateway has no `spring-boot-starter-web`, validation or actuator, uses `mongodb-driver-sync` instead of Spring Data MongoDB, and has no REST controllers. See `pom.xml`.
+
 **`pom.xml` dependency list:**
 - `spring-boot-starter-web` — REST API surface
 - `spring-boot-starter-data-mongodb` — persistence
@@ -283,6 +297,8 @@ Source/include/test layout mirrors 1:1 (`include/feature_engine/X/Y.hpp` ↔ `sr
 ---
 
 ## 5. Service Boundaries
+
+> **Superseded:** the feature vector format is defined by the inter-service contract. Java's transaction API is deferred to V2 (`m9_v1_scope.md` §2). V1 persists one collection, `scored_transactions`.
 
 **C++ Feature Engine owns:**
 - Point-in-time feature computation (frequency encoding; behavioral features once the entity-key question is resolved; identity presence)

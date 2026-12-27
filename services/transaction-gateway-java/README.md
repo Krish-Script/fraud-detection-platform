@@ -1,0 +1,75 @@
+# Transaction Gateway (Java / Spring Boot)
+
+One command-line application with two run modes. It has **no web server and no REST API** in V1
+(`docs/architecture/m9_v1_scope.md`).
+
+| Mode | Switch | Does |
+| --- | --- | --- |
+| Replay | `replay.enabled=true` | Publishes a time window of the dataset to `transaction.events`, then exits |
+| Scoring | `scoring.enabled=true` | Consumes `feature.vector`, calls the inference service, decides, persists to MongoDB |
+
+Enabling both fails at startup. Enabling neither exits cleanly.
+
+## Build and test
+
+From this directory:
+
+```
+mvn -B clean package
+```
+
+The code targets Java 17. Milestone 8 was validated with JDK 25.
+
+Run the JAR **from the repository root**: the replay CSV paths are relative to the working
+directory. Defaults are in `src/main/resources/application.yml`.
+
+## Replay
+
+```
+java -jar services/transaction-gateway-java/target/transaction-gateway-java-0.1.0-SNAPSHOT.jar --replay.enabled=true --replay.topic=demo-events
+```
+
+- Publishes the TRAIN window (295,270 rows) by default, ordered by `transaction_dt`, then numeric
+  `transaction_id`.
+- Never reads `isFraud`.
+- Requires the topic to exist, be empty, have one partition, `retention.ms=-1` and
+  `retention.bytes=-1`.
+- After a failed or partial run, delete and recreate the topic.
+- Adding `--replay.dry-run=true` validates the CSVs and the topic without publishing.
+
+## Scoring
+
+Start the inference service first. The topic, group, MongoDB URI and database have no defaults.
+
+PowerShell:
+
+```powershell
+$env:SCORING_MONGO_URI = "mongodb://fraud_dev:fraud_dev_password@127.0.0.1:27017/?authSource=admin"
+java -jar services/transaction-gateway-java/target/transaction-gateway-java-0.1.0-SNAPSHOT.jar --scoring.enabled=true --scoring.topic=demo-features --scoring.group-id=demo-scorer --scoring.mongo.database=fraud_demo
+```
+
+`--scoring.stop-after-records=N` stops after `N` committed records; `0` runs until stopped.
+
+Before consuming, the scorer compares the service's `/health` provenance with `scoring.expected.*`
+and pings MongoDB. Records are processed one at a time: persist, then commit. Run **one instance
+per consumer group**.
+
+The decision threshold `0.5` is `PLACEHOLDER_UNCALIBRATED`.
+
+### Stops and exit codes
+
+Do not run the scorer under a restart policy (contract §4.2). Inspect the log and the uncommitted
+record first. Restarting after a 422 circuit-breaker stop can discard further records.
+
+| Code | Reason |
+| --- | --- |
+| 2 | Version mismatch (409) |
+| 3 | Scoring service unavailable after retries |
+| 4 | Too many consecutive 422 responses |
+| 5 | Scoring contract, response ID, model pin or unsafe-record failure |
+| 6 | Conflicting or corrupt stored document |
+| 7 | MongoDB unavailable |
+| 8 | Kafka or commit failure |
+| 9 | Preflight failed |
+
+Interactive Ctrl+C shutdown has not been tested.

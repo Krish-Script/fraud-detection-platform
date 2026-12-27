@@ -13,6 +13,11 @@ consumes `feature.vector` (§4.2). This document does not define Mongo document 
 REST API contracts other than that scoring call, or any payload used purely within a
 single service.
 
+**V1 ingestion boundary (Milestone 9).** V1 has no REST ingestion or query API. There is no
+`POST /v1/transactions` or `GET /v1/transactions/{id}`; both are deferred to V2
+(`m9_v1_scope.md` §2). Historical replay is the only producer of `transaction.events`. The only
+HTTP contract in V1 is the Java → Python scoring call (§4.2).
+
 ---
 
 ## 0. Draft 1 → Draft 2 change log
@@ -62,6 +67,15 @@ single service.
   accordingly.
 * D7 validation rules expanded to enforce exact object shape, strict types,
   reserved placeholder conventions, numeric safety, and fail-closed loading.
+
+### 0.4 Milestone 9 clarifications (documentation only)
+
+* The V1 ingestion boundary is stated in the header: no REST ingestion or query API.
+* `computed_at_utc` (§3) now describes what the engine does: the value is captured when the input
+  record is received, before the vector is computed. The earlier text said "finished computing".
+* §4.1 item 6 is closed by the root `README.md`.
+* No wire shape, feature definition or code changes. `schema_version` stays `"1.0.0"` and
+  `feature_contract_version` stays `"1.8"`.
 
 ---
 
@@ -195,7 +209,7 @@ not treated as null.
 | `frequency_table_version` | string, non-empty | yes | no | **Locked**, feature contract §C. Versions the fitted frequency-table artifact independently of `feature_contract_version`. A model version and its paired table version must always be used together. |
 | `transaction_id` | string | yes | no | Join key back to `transaction.events`, forward to the prediction document, and the downstream idempotency key (§5.2). |
 | `transaction_dt` | integer (int64) | yes | no | Passed through unchanged from `transaction.events`. |
-| `computed_at_utc` | string, ISO-8601 UTC | yes | no | Wall-clock time the C++ engine finished computing this vector. Operational/latency use only. Supplied by the transport layer, never read from a clock inside the codec. |
+| `computed_at_utc` | string, ISO-8601 UTC | yes | no | Wall-clock time, to the millisecond, captured by the C++ engine when it received the input record, immediately **before** decoding it and computing this vector. It is not a completion time, despite the field name. Operational/latency use only. Supplied by the transport layer, never read from a clock inside the codec. |
 | `freq_card1`…`freq_addr2` | JSON float | yes | **no** — always a real value | **Locked**, feature contract §C. Smoothed-rate frequency encoding `(count(v)+α)/(N+α·K)`, fit on TRAIN (W0+W1) only, frozen. Unseen categories receive `α/(N+α·K)`. `α`'s value remains Draft. Always written as a float literal (`1.0`, not `1`). |
 | `identity_info_present` | boolean | yes | **no** | **Locked**, feature contract §B.3. Direct pass-through of `identity_metadata_present`; no computation by C++. Distinct from device/identity novelty (§D.4), which remains unresolved. |
 | `transaction_amt` | JSON float | yes | no | **Locked, Blocker #4.** Direct pass-through of `transaction_amt`; written as a float literal; exact double round-trip (§5.6). |
@@ -259,9 +273,9 @@ encoder refuses (throws) rather than emit them.
    **CLOSED — §4.2 (Milestone 7).** Java consumes `feature.vector` and calls Python over HTTP.
 5. **`event_id` format.** Contract says UUID; the Draft 1 example is elided. The codec currently
    requires only a non-empty string.
-6. **README (methodology lock 6).** Must acknowledge that production would need partition-aware
-   ordering, event-time processing, watermarks, late-arrival handling and recomputed window
-   features. Not yet written.
+6. ~~**README (methodology lock 6).**~~ **CLOSED (Milestone 9).** The root `README.md`, "Known
+   limitations", states that production would need partition-aware ordering, event-time processing,
+   watermarks, late-arrival handling and recomputed window features, none of which V1 implements.
 7. ~~**D9: missing-value key for `addr2`.**~~
    **CLOSED — feature contract revision 1.8.**
    Missing `addr2` values use the dedicated frequency-encoding placeholder
