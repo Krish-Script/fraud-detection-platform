@@ -35,6 +35,9 @@ java -jar services/transaction-gateway-java/target/transaction-gateway-java-0.1.
 - Requires the topic to exist, be empty, have one partition, `retention.ms=-1` and
   `retention.bytes=-1`.
 - After a failed or partial run, delete and recreate the topic.
+- `--replay.rate-per-second=R` paces publishing: record `i` is due at `t0 + i / R` seconds. The
+  schedule is never re-anchored, so after a stall the replay sends back to back until it has caught
+  up. The log reports the achieved rate and the largest lateness. `0` (default) is unpaced.
 - Adding `--replay.dry-run=true` validates the CSVs and the topic without publishing.
 
 ## Scoring

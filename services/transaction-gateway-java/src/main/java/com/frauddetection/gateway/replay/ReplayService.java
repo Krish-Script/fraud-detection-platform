@@ -18,6 +18,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.LongSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +43,8 @@ public class ReplayService {
     private final EventSender sender;
     private final TopicInspector inspector;
     private final TransactionEventFactory factory;
+    private final LongSupplier nanoTime;
+    private final ReplayPacer.Sleeper sleeper;
 
     @Autowired
     public ReplayService(ReplayProperties props, EventSender sender, TopicInspector inspector, Clock clock) {
@@ -50,10 +53,17 @@ public class ReplayService {
 
     ReplayService(ReplayProperties props, EventSender sender, TopicInspector inspector,
                   TransactionEventFactory factory) {
+        this(props, sender, inspector, factory, System::nanoTime, TimeUnit.NANOSECONDS::sleep);
+    }
+
+    ReplayService(ReplayProperties props, EventSender sender, TopicInspector inspector,
+                  TransactionEventFactory factory, LongSupplier nanoTime, ReplayPacer.Sleeper sleeper) {
         this.props = props;
         this.sender = sender;
         this.inspector = inspector;
         this.factory = factory;
+        this.nanoTime = nanoTime;
+        this.sleeper = sleeper;
     }
 
     public ReplayResult run() {
@@ -141,7 +151,9 @@ public class ReplayService {
         Deque<Pending> inFlight = new ArrayDeque<>();
         long nextExpectedOffset = 0;
         long sent = 0;
+        ReplayPacer pacer = new ReplayPacer(props.ratePerSecond(), nanoTime, sleeper);
         for (TransactionRow row : plan.rows()) {
+            pacer.awaitDue(sent);   // before create(): the wait must not count in event_published_at_utc latency
             TransactionEvent event = factory.create(row);
             CompletableFuture<EventSender.SendAck> f = sender.send(props.topic(), event.transactionId(), EventJson.toJson(event));
             inFlight.addLast(new Pending(row, f));
@@ -151,6 +163,7 @@ public class ReplayService {
             }
             if (sent % PROGRESS_EVERY == 0) log.info("Sent {} / {}", sent, plan.rows().size());
         }
+        pacer.logSummary(log);
         sender.flush();
         while (!inFlight.isEmpty()) {
             nextExpectedOffset = await(inFlight.pollFirst(), nextExpectedOffset);

@@ -52,7 +52,7 @@ class ReplayServiceTest {
         Path tx = TestData.write(dir, "tx.csv", TX_HEADER, txLines);
         Path id = TestData.write(dir, "id.csv", ID_HEADER, idLines);
         var props = new ReplayProperties(true, dryRun, tx.toString(), id.toString(), 86_400, 7_306_520, expected,
-                "transaction.events", 5, 5, 3);
+                "transaction.events", 5, 5, 3, 0);
         var factory = new TransactionEventFactory(Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC),
                 () -> "c1a9e2f0-1234-4abc-8def-0123456789ab");
         return new ReplayService(props, b, b, factory);
@@ -148,7 +148,7 @@ class ReplayServiceTest {
 
     @Test void missingCsvFileIsReported() {
         var b = new FakeBroker();
-        var props = new ReplayProperties(true, false, "/nope/tx.csv", "/nope/id.csv", 0, 1, null, "t", 5, 5, 3);
+        var props = new ReplayProperties(true, false, "/nope/tx.csv", "/nope/id.csv", 0, 1, null, "t", 5, 5, 3, 0);
         var s = new ReplayService(props, b, b, new TransactionEventFactory(Clock.systemUTC(), () -> "c1a9e2f0-1234-4abc-8def-0123456789ab"));
         assertTrue(assertThrows(ReplayException.class, s::run).getMessage().contains("CSV not found"));
     }

@@ -29,6 +29,7 @@ replay:
   publish-timeout-seconds: 120
   admin-timeout-seconds: 30
   max-in-flight: 1000                 # un-acked sends before the publisher waits for the oldest
+  rate-per-second: 0                  # target publish rate; 0 = unpaced
 
 # M8 scoring consumer. Mutually exclusive with replay.enabled.
 # No defaults for scoring.topic, scoring.group-id, scoring.mongo.uri, scoring.mongo.database.
