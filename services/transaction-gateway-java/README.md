@@ -53,6 +53,26 @@ java -jar services/transaction-gateway-java/target/transaction-gateway-java-0.1.
 
 `--scoring.stop-after-records=N` stops after `N` committed records; `0` runs until stopped.
 
+`--scoring.timing-file=PATH` (off by default) writes one CSV row per committed record. The file must
+not already exist and its directory must. Columns:
+
+| Column | Meaning |
+| --- | --- |
+| `offset` | `feature.vector` offset |
+| `record_timestamp_ms`, `record_timestamp_type` | The Kafka record's own timestamp, as consumed |
+| `receive_epoch_ms` | Wall clock when `poll()` returned the record |
+| `lookup_ns`, `http_ns`, `persist_ns`, `commit_ns` | Monotonic call durations; empty if not called. `http_ns` includes retries and backoff |
+| `total_ns` | Monotonic, from `poll()` returning to the commit returning |
+| `commit_return_epoch_ms` | Wall clock when the commit returned. For joins with other timestamps, not for rates |
+| `commit_elapsed_ns` | Monotonic time from the timing file being opened to the commit returning. Includes time between records, including inside `poll()` |
+
+Throughput between two rows is the difference of their `commit_elapsed_ns`. All `_ns` values are
+signed 64-bit integers (Java `long`, from `System.nanoTime()` differences). Read them as such, never
+as unsigned or floating-point timestamps.
+
+A usable file ends with the log line `rows_written=N complete=yes`, with `N` equal to `committed` in
+the scoring summary. A failure to write stops the timing, not the scorer.
+
 Before consuming, the scorer compares the service's `/health` provenance with `scoring.expected.*`
 and pings MongoDB. Records are processed one at a time: persist, then commit. Run **one instance
 per consumer group**.

@@ -37,6 +37,7 @@ scoring:
   enabled: false
   base-url: http://127.0.0.1:8000
   stop-after-records: 0               # 0 = run until stopped
+  # timing-file: path/to/new.csv      # opt-in per-record stage timings (benchmarking); unset = off
   max-consecutive-422: 10             # contract 4.2: the Nth consecutive 422 stops, uncommitted
   connect-timeout: 2s
   request-timeout: 5s

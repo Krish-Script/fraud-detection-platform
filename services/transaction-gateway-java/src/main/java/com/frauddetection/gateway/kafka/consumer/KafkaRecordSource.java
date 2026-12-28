@@ -62,9 +62,13 @@ public final class KafkaRecordSource implements RecordSource {
     public List<FeatureRecord> poll() {
         List<FeatureRecord> out = new ArrayList<>();
         for (ConsumerRecord<byte[], byte[]> r : consumer.poll(Duration.ofSeconds(1)).records(partition)) {
-            out.add(new FeatureRecord(r.topic(), r.partition(), r.offset(), r.value()));
+            out.add(toFeatureRecord(r));
         }
         return out;
+    }
+
+    static FeatureRecord toFeatureRecord(ConsumerRecord<byte[], byte[]> r) {
+        return new FeatureRecord(r.topic(), r.partition(), r.offset(), r.value(), r.timestamp(), r.timestampType());
     }
 
     @Override

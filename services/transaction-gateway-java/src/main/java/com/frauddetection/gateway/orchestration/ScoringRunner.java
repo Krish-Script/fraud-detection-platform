@@ -7,6 +7,7 @@ import com.frauddetection.gateway.kafka.consumer.ScoringLoop;
 import com.frauddetection.gateway.persistence.mongo.MongoPredictionStore;
 import com.frauddetection.gateway.scoring.HttpScoringClient;
 import com.frauddetection.gateway.scoring.ModelPins;
+import com.frauddetection.gateway.timing.StageTiming;
 import jakarta.annotation.PreDestroy;
 import java.time.Clock;
 import java.util.concurrent.CountDownLatch;
@@ -29,6 +30,7 @@ class ScoringRunner implements CommandLineRunner, ExitCodeGenerator {
     private final ScoringProperties props;
     private final MongoPredictionStore store;
     private final String bootstrapServers;
+    private final String timingFile;
     private final AtomicBoolean stopRequested = new AtomicBoolean();
     private final CountDownLatch finished = new CountDownLatch(1);
     private volatile boolean started;
@@ -36,10 +38,12 @@ class ScoringRunner implements CommandLineRunner, ExitCodeGenerator {
     private volatile int exitCode;
 
     ScoringRunner(ScoringProperties props, MongoPredictionStore store,
-                  @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers) {
+                  @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers,
+                  @Value("${scoring.timing-file:}") String timingFile) {
         this.props = props;
         this.store = store;
         this.bootstrapServers = bootstrapServers;
+        this.timingFile = timingFile;
     }
 
     @Override
@@ -58,11 +62,15 @@ class ScoringRunner implements CommandLineRunner, ExitCodeGenerator {
             store.ping();
             DecisionRule rule = new DecisionRule(props.decision().ruleId(), props.decision().threshold());
             log.warn("decision rule {} threshold={} is {}", rule.ruleId(), rule.threshold(), DecisionRule.STATUS);
-            ScoringOrchestrator orchestrator = new ScoringOrchestrator(store, client, actual, rule,
-                    props.maxConsecutive422(), Clock.systemUTC(), counters);
-            try (RecordSource s = new KafkaRecordSource(bootstrapServers, props.groupId(), props.topic())) {
-                source = s;
-                exitCode = new ScoringLoop(s, orchestrator, counters, props.stopAfterRecords(), stopRequested).run();
+            // With no scoring.timing-file, every wrap() returns its argument and nothing is measured.
+            try (StageTiming timing = StageTiming.open(timingFile)) {
+                ScoringOrchestrator orchestrator = new ScoringOrchestrator(timing.wrap(store), timing.wrap(client),
+                        actual, rule, props.maxConsecutive422(), Clock.systemUTC(), counters);
+                try (RecordSource s = timing.wrap(
+                        new KafkaRecordSource(bootstrapServers, props.groupId(), props.topic()))) {
+                    source = s;
+                    exitCode = new ScoringLoop(s, orchestrator, counters, props.stopAfterRecords(), stopRequested).run();
+                }
             }
         } catch (RuntimeException e) {
             exitCode = StopReason.PREFLIGHT_FAILED.exitCode();
