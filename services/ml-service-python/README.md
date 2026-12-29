@@ -37,6 +37,19 @@ At startup the service verifies the ledger hash, model and vocabulary hashes, th
 the direct package versions recorded in the ledger, and exits on any failure. It does **not** verify
 the serving lockfile, transitive packages or the operating system.
 
+## Linux container
+
+From the repository root:
+
+```
+docker build -f services/ml-service-python/Dockerfile -t fraud-ml-service .
+```
+
+The image holds the serving modules and the packages in `requirements.serving.lock.txt`. Mount the
+run's model directory and ledger file read-only and set the three `FRAUD_*` variables to the
+in-container paths. The same startup checks apply. A new serving module must be added to the root
+`.dockerignore`, or the build's import check fails. Publish the port on loopback only.
+
 ## Limitation
 
 Python does not validate the timestamp format of `computed_at_utc` and may return `200` for a

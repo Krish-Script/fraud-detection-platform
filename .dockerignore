@@ -6,4 +6,16 @@
 !services/feature-engine-cpp/include
 !services/feature-engine-cpp/src
 !services/feature-engine-cpp/tests
+!services/ml-service-python/requirements.serving.lock.txt
+!services/ml-service-python/api/__init__.py
+!services/ml-service-python/api/app.py
+!services/ml-service-python/api/settings.py
+!services/ml-service-python/inference/__init__.py
+!services/ml-service-python/inference/artifacts.py
+!services/ml-service-python/inference/schema.py
+!services/ml-service-python/inference/scorer.py
+!services/ml-service-python/features/__init__.py
+!services/ml-service-python/features/csv_loader.py
+!services/ml-service-python/features/model_input.py
+!services/ml-service-python/features/offline_builder.py
 **/__pycache__
