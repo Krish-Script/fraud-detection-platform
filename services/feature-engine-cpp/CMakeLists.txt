@@ -23,6 +23,10 @@ add_library(feature_engine STATIC
   src/reference_data/sha256.cpp
 )
 
+# OFF skips both the Google Benchmark download (cmake/Dependencies.cmake) and benchmarks/.
+# No test depends on either.
+option(FEATURE_ENGINE_WITH_BENCHMARKS "Fetch Google Benchmark and build the micro-benchmarks" ON)
+
 include(cmake/Dependencies.cmake)
 
 target_include_directories(feature_engine PUBLIC
@@ -35,5 +39,7 @@ target_link_libraries(feature_engine PRIVATE nlohmann_json::nlohmann_json)
 
 enable_testing()
 add_subdirectory(tests)
-add_subdirectory(benchmarks)
+if(FEATURE_ENGINE_WITH_BENCHMARKS)
+  add_subdirectory(benchmarks)
+endif()
 include(cmake/KafkaService.cmake)

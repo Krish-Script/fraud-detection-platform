@@ -12,6 +12,8 @@ It does not decide, score or write to MongoDB.
 - librdkafka with its C++ API.
 - GoogleTest, nlohmann/json and Google Benchmark, fetched by CMake at configure time (needs network
   access). There is no vcpkg manifest.
+- `-DFEATURE_ENGINE_WITH_BENCHMARKS=OFF` (default `ON`) neither downloads Google Benchmark nor builds
+  `benchmarks/`. The tests are the same either way.
 
 The audited V1 binary was built on Windows with MSYS2 UCRT64 GCC 16.2.0. Parity claims apply to the
 audited build, not to any other compiler or flag set
