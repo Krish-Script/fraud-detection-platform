@@ -1,0 +1,9 @@
+# Allowlist: nothing enters the build context unless a line below re-includes it, so data/, models/,
+# frequency tables, build directories and .env files stay out by default.
+**
+!services/feature-engine-cpp/CMakeLists.txt
+!services/feature-engine-cpp/cmake
+!services/feature-engine-cpp/include
+!services/feature-engine-cpp/src
+!services/feature-engine-cpp/tests
+**/__pycache__

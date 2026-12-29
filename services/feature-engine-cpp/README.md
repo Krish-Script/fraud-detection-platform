@@ -37,6 +37,19 @@ On Windows, `C:\msys64\ucrt64\bin` must be on `PATH` when tests run.
 `experiments/amount_zscore/generate_amount_zscore_parity_fixture.py <output.csv>`. Check the
 output of `ctest -V` for `SKIPPED`.
 
+## Linux container
+
+From the repository root:
+
+```
+docker build -f services/feature-engine-cpp/Dockerfile -t fraud-feature-engine .
+```
+
+The image holds the service binary and librdkafka only; mount the frequency table read-only. The
+`build` stage contains the tests (`docker build --target build`, then `ctest --test-dir /build`). The
+build needs network access. This is not the audited Windows binary, so its parity has to be shown
+separately.
+
 ## Run
 
 ```
