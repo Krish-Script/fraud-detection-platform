@@ -18,4 +18,9 @@
 !services/ml-service-python/features/csv_loader.py
 !services/ml-service-python/features/model_input.py
 !services/ml-service-python/features/offline_builder.py
+!services/transaction-gateway-java/pom.xml
+!services/transaction-gateway-java/src/main/java
+!services/transaction-gateway-java/src/main/resources/application.yml
+!services/transaction-gateway-java/src/main/resources/logback-spring.xml
+!services/transaction-gateway-java/src/test/java
 **/__pycache__

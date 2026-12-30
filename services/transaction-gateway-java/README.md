@@ -23,6 +23,12 @@ The code targets Java 17. Milestone 8 was validated with JDK 25.
 Run the JAR **from the repository root**: the replay CSV paths are relative to the working
 directory. Defaults are in `src/main/resources/application.yml`.
 
+## Linux container
+
+`Dockerfile` in this directory builds one image for both modes, running the unit tests on the way;
+build it from the repository root. `docker-compose.yml` (profile `app`) holds the `replay` and
+`scorer` commands.
+
 ## Replay
 
 ```

@@ -118,6 +118,124 @@ services:
       retries: 10
       start_period: 20s
 
+  # ---------------------------------------------------------------------------
+  # Application services: opt-in with `--profile app`. Plain `docker compose up`
+  # starts only Kafka and MongoDB.
+  #
+  # Every default name below is a demo name, never transaction.events /
+  # feature.vector. Topics are not auto-created: create them first (README).
+  # Every app service is restart: "no". The scorer because of contract 4.2; the
+  # engine because each start re-reads its input from offset 0 and re-publishes.
+  # Do not use ${VAR:?}: Compose evaluates it even when the profile is off.
+  # ---------------------------------------------------------------------------
+  ml-service:
+    profiles: ["app"]
+    image: fraud-ml-service
+    build:
+      context: .
+      dockerfile: services/ml-service-python/Dockerfile
+    platform: linux/amd64
+    restart: "no"
+    ports:
+      - "127.0.0.1:${APP_ML_PORT:-8000}:8000"
+    environment:
+      FRAUD_MODEL_DIR: /run/model
+      FRAUD_FIT_LEDGER: /run/fit-ledger.json
+      FRAUD_FIT_LEDGER_SHA256_LF: fc2cb73cf7f2a8c880805afbaa9154b4a1713740a9d1b9a71210b11ee01144cf
+    volumes:
+      - type: bind
+        source: ./models/fit-20261214T145932Z-4e625c3f
+        target: /run/model
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./experiments/ledger/fit-20261214T145932Z-4e625c3f.json
+        target: /run/fit-ledger.json
+        read_only: true
+        bind: { create_host_path: false }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  feature-engine:
+    profiles: ["app"]
+    image: fraud-feature-engine
+    build:
+      context: .
+      dockerfile: services/feature-engine-cpp/Dockerfile
+    platform: linux/amd64
+    restart: "no"
+    command:
+      - --brokers
+      - kafka:19092
+      - --frequency-table
+      - /run/frequency-table.json
+      - --frequency-table-sha256
+      - 809ad0ef58cfc314284d692867ef24f4237b93d948da7a5a43b22c6f917b28bd
+      - --input-topic
+      - ${APP_EVENTS_TOPIC:-demo-events}
+      - --output-topic
+      - ${APP_FEATURES_TOPIC:-demo-features}
+      - --group-id
+      - ${APP_ENGINE_GROUP:-demo-engine}
+    volumes:
+      - type: bind
+        source: ./experiments/frequency_table_artifacts/freq-c1.8-a1-dd3be4cac0ce.json
+        target: /run/frequency-table.json
+        read_only: true
+        bind: { create_host_path: false }
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  replay:
+    profiles: ["app"]
+    image: fraud-gateway
+    build:
+      context: .
+      dockerfile: services/transaction-gateway-java/Dockerfile
+    platform: linux/amd64
+    restart: "no"
+    command:
+      - --replay.enabled=true
+      - --replay.topic=${APP_EVENTS_TOPIC:-demo-events}
+      - --replay.dry-run=${APP_REPLAY_DRY_RUN:-false}
+      - --replay.rate-per-second=${APP_REPLAY_RATE:-0}
+      - --spring.kafka.bootstrap-servers=kafka:19092
+    volumes:
+      - type: bind
+        source: ./data/raw/ieee-cis
+        target: /app/data/raw/ieee-cis
+        read_only: true
+        bind: { create_host_path: false }
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  scorer:
+    profiles: ["app"]
+    image: fraud-gateway          # built by the replay service: `docker compose --profile app build`
+    pull_policy: never
+    platform: linux/amd64
+    restart: "no"
+    stop_grace_period: 45s        # the gateway waits up to 40s for the in-flight record
+    command:
+      - --scoring.enabled=true
+      - --scoring.topic=${APP_FEATURES_TOPIC:-demo-features}
+      - --scoring.group-id=${APP_SCORER_GROUP:-demo-scorer}
+      - --scoring.mongo.database=${APP_MONGO_DATABASE:-fraud_demo}
+      - --scoring.base-url=http://ml-service:8000
+      - --scoring.stop-after-records=${APP_STOP_AFTER_RECORDS:-0}
+      - --spring.kafka.bootstrap-servers=kafka:19092
+    environment:
+      # DEV-ONLY, same defaults as the mongo service. Characters such as @ : / would need URL encoding.
+      SCORING_MONGO_URI: "mongodb://${MONGO_ROOT_USERNAME:-fraud_dev}:${MONGO_ROOT_PASSWORD:-fraud_dev_password}@mongo:27017/?authSource=admin"
+    depends_on:
+      kafka: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+      ml-service: { condition: service_healthy }
+
 volumes:
   kafka-data:
   mongo-data:

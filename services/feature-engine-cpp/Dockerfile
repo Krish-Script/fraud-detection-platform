@@ -2,7 +2,7 @@
 #   docker build -f services/feature-engine-cpp/Dockerfile -t fraud-feature-engine .
 # The `build` stage is also the test image: docker build --target build, then run ctest in it.
 # This is not the audited V1 Windows binary: the parity claims for that build do not carry over.
-ARG BASE_IMAGE=ubuntu:24.04
+ARG BASE_IMAGE=ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 
 FROM ${BASE_IMAGE} AS build
 RUN apt-get update \

@@ -85,6 +85,26 @@ docker exec fraud-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:
 Always pass the topic names to the engine. Without `--input-topic` and `--output-topic` it uses
 `transaction.events` and `feature.vector`.
 
+### Containers (optional `app` profile)
+
+The inference service, engine, replay and scorer can also run as Linux containers. They need the same
+model directory, ledger, frequency table and CSVs, all mounted read-only.
+
+```
+docker compose --profile app build
+docker compose up -d
+# create demo-events and demo-features (above), then:
+docker compose --profile app up -d
+docker compose --profile app down
+```
+
+The defaults are the `demo-*` topics and groups and the `fraud_demo` database. Override them with
+`APP_EVENTS_TOPIC`, `APP_FEATURES_TOPIC`, `APP_ENGINE_GROUP`, `APP_SCORER_GROUP` and
+`APP_MONGO_DATABASE`; `APP_REPLAY_DRY_RUN`, `APP_REPLAY_RATE`, `APP_STOP_AFTER_RECORDS` and
+`APP_ML_PORT` are also read. Use empty topics for each run. **Never add `-v` to `down`**: it deletes
+the Kafka and MongoDB volumes. These are not the audited host binaries, and stream parity for the
+container build has to be shown separately.
+
 ## Topic retention
 
 `transaction.events` needs `retention.ms=-1` because the engine rebuilds all state from offset 0.

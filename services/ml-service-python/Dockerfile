@@ -1,7 +1,7 @@
 # ML inference service, linux/amd64. Build from the REPOSITORY ROOT (the root .dockerignore applies):
 #   docker build -f services/ml-service-python/Dockerfile -t fraud-ml-service .
 # The model directory and the fit ledger are mounted read-only at run time; neither is in the image.
-ARG BASE_IMAGE=python:3.11.7-slim
+ARG BASE_IMAGE=python:3.11.7-slim@sha256:53d6284a40eae6b625f22870f5faba6c54f2a28db9027408f4dee111f1e885a2
 
 FROM ${BASE_IMAGE}
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
