@@ -1,8 +1,8 @@
 # Transaction gateway (replay and scorer), linux/amd64. Build from the REPOSITORY ROOT:
 #   docker build -f services/transaction-gateway-java/Dockerfile -t fraud-gateway .
 # The build stage runs the unit tests; a failing test fails the image build.
-ARG BUILD_IMAGE=maven:3.9.16-eclipse-temurin-25
-ARG RUNTIME_IMAGE=eclipse-temurin:25-jre
+ARG BUILD_IMAGE=maven:3.9.16-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+ARG RUNTIME_IMAGE=eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
 
 FROM ${BUILD_IMAGE} AS build
 WORKDIR /src
