@@ -50,6 +50,9 @@ run's model directory and ledger file read-only and set the three `FRAUD_*` vari
 in-container paths. The same startup checks apply. A new serving module must be added to the root
 `.dockerignore`, or the build's import check fails. Publish the port on loopback only.
 
+Probabilities from this image are not bit-identical to the Windows host: the M9 serving-parity rerun
+failed its hash gate (`docs/validation/m9_container_validation.md`).
+
 ## Limitation
 
 Python does not validate the timestamp format of `computed_at_utc` and may return `200` for a

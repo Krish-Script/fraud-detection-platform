@@ -10,7 +10,7 @@ Python (FastAPI) and MongoDB, driven by historical replay of the IEEE-CIS datase
 | Pipeline: replay → Kafka → C++ features → Kafka → Java scorer → Python inference → MongoDB | Built. Verified on isolated scratch topics, stage by stage (M8 report). |
 | Running replay, engine and scorer at the same time | Not tested |
 | Throughput and latency of the pipeline | Not measured |
-| Application containers | Not built. Compose starts Kafka and MongoDB only. |
+| Application containers | Built, opt-in Compose `app` profile. Engine stream parity passed on TRAIN rows; Linux ML serving parity **failed** its bit-exact gate (`docs/validation/m9_container_validation.md`). |
 | Transaction REST API | Deferred to V2 |
 | Drift monitoring, delayed-label evaluation, retraining | V2, not built |
 
@@ -102,8 +102,9 @@ The defaults are the `demo-*` topics and groups and the `fraud_demo` database. O
 `APP_EVENTS_TOPIC`, `APP_FEATURES_TOPIC`, `APP_ENGINE_GROUP`, `APP_SCORER_GROUP` and
 `APP_MONGO_DATABASE`; `APP_REPLAY_DRY_RUN`, `APP_REPLAY_RATE`, `APP_STOP_AFTER_RECORDS` and
 `APP_ML_PORT` are also read. Use empty topics for each run. **Never add `-v` to `down`**: it deletes
-the Kafka and MongoDB volumes. These are not the audited host binaries, and stream parity for the
-container build has to be shown separately.
+the Kafka and MongoDB volumes. These are not the audited host binaries. Container parity results and
+their limits are in `docs/validation/m9_container_validation.md`: Linux probabilities are not
+bit-identical to Windows.
 
 ## Topic retention
 

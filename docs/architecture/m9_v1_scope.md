@@ -64,6 +64,8 @@ source offset. V1 has no separate transaction, drift-event or model-version coll
 - The label-free M7 serving-parity harness is rerun inside the Linux ML container and must
   reproduce prediction hash
   `c515a9cce599d41c865c92ca611107fb6a9cece020fb4e9fcaaa559d657db57b`.
+  **Result: not met** (`docs/validation/m9_container_validation.md`). The criterion is unchanged;
+  its disposition is open.
 
 **Invariants:** no change to feature computation, model inference, the MongoDB document schema, or
 M8 stop, retry and idempotency behaviour. Existing Java, Python and C++ tests stay green.

@@ -47,8 +47,8 @@ docker build -f services/feature-engine-cpp/Dockerfile -t fraud-feature-engine .
 
 The image holds the service binary and librdkafka only; mount the frequency table read-only. The
 `build` stage contains the tests (`docker build --target build`, then `ctest --test-dir /build`). The
-build needs network access. This is not the audited Windows binary, so its parity has to be shown
-separately.
+build needs network access. This is not the audited Windows binary. Its stream parity was checked on
+TRAIN rows only (`docs/validation/m9_container_validation.md`).
 
 ## Run
 
