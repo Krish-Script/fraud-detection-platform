@@ -17,8 +17,8 @@ outputs; the runs were not repeated independently.
 The M9 scope document (`docs/architecture/m9_v1_scope.md`, additional approvals) requires the Linux
 rerun to reproduce prediction hash
 `c515a9cce599d41c865c92ca611107fb6a9cece020fb4e9fcaaa559d657db57b`. **That criterion is not met.**
-The harness, its pins and the criterion are unchanged. Whether V1 closes with this as a documented
-limitation is an open owner decision.
+The harness, its pins and the criterion are unchanged. **Disposition (owner, 2026-12-30):** accepted as a documented
+V1 limitation. The result remains a failure.
 
 ## Scope limits
 
