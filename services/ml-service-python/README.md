@@ -19,12 +19,13 @@ Python 3.11.7. Serving dependencies are pinned in `requirements.serving.lock.txt
 
 ## Run
 
-All three variables are required:
+All three variables are required. Relative paths are resolved from the directory `uvicorn` starts in,
+here `services/ml-service-python`; `models/` and `experiments/` are at the repository root.
 
 | Variable | Value |
 | --- | --- |
-| `FRAUD_MODEL_DIR` | The directory of the one fitted run, for example `models/fit-20261214T145932Z-4e625c3f` (not `models/`) |
-| `FRAUD_FIT_LEDGER` | That run's ledger file in `experiments/ledger/` |
+| `FRAUD_MODEL_DIR` | The directory of the one fitted run, for example `../../models/fit-20261214T145932Z-4e625c3f` (not the `models` directory itself) |
+| `FRAUD_FIT_LEDGER` | That run's ledger file, for example `../../experiments/ledger/fit-20261214T145932Z-4e625c3f.json` |
 | `FRAUD_FIT_LEDGER_SHA256_LF` | SHA-256 of the ledger with line endings normalised to LF |
 
 From this directory:

@@ -8,8 +8,8 @@ Python (FastAPI) and MongoDB, driven by historical replay of the IEEE-CIS datase
 | Part | State |
 | --- | --- |
 | Pipeline: replay → Kafka → C++ features → Kafka → Java scorer → Python inference → MongoDB | Built. Verified on isolated scratch topics, stage by stage (M8 report). |
-| Running replay, engine and scorer at the same time | Not tested |
-| Throughput and latency of the pipeline | Not measured |
+| Running replay, engine and scorer at the same time | Tested on the Windows host with scratch topics |
+| Throughput and latency of the pipeline | Measured on one Windows host (below) |
 | Application containers | Built, opt-in Compose `app` profile. Engine stream parity passed on TRAIN rows; Linux ML serving parity **failed** its bit-exact gate (`docs/validation/m9_container_validation.md`). |
 | Transaction REST API | Deferred to V2 |
 | Drift monitoring, delayed-label evaluation, retraining | V2, not built |
@@ -39,6 +39,29 @@ MongoDB: scored_transactions (features, probability, provenance, decision)
 | Contracts and design records | `docs/architecture/` |
 | Validation records | `docs/validation/` |
 | Experiment ledger | `experiments/ledger/` |
+
+## Measured performance (V1)
+
+One Windows host (i5-12450H, 16 GB), one Kafka partition, one scorer processing one record at a time,
+25,000 TRAIN rows (20,000 measured), medians of three runs.
+
+| Input rate | End to end p50 | p95 | p99 |
+| --- | --- | --- | --- |
+| 17 records/s (50%) | 44 ms | 82 ms | 151 ms |
+| 28 records/s (80%) | 95 ms | 906 ms | 1,610 ms |
+
+Unpaced drain throughput was **35.1 records/s** (runs 32.8 to 36.7).
+
+- All six paced runs are **burst-flagged**: replay start-up lateness above 100 ms at record index 1,
+  in warm-up. They are retained under the pre-registered rule. This does not show that pacing was
+  smooth afterwards.
+- One unpaced run was rejected after the scorer could not connect to the inference service, and was
+  repeated. The cause is not established.
+- These are not capacity figures for other hardware or for more than one partition or scorer.
+
+Full results: `docs/validation/m9_benchmark_validation.md`. Method, fixed before the runs:
+`docs/validation/m9_preregistration.md`. Container parity, including a failed Linux ML check:
+`docs/validation/m9_container_validation.md`.
 
 ## What the outputs mean
 

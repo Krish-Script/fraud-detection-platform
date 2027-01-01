@@ -101,4 +101,6 @@ record first. Restarting after a 422 circuit-breaker stop can discard further re
 | 8 | Kafka or commit failure |
 | 9 | Preflight failed |
 
-Interactive Ctrl+C shutdown has not been tested.
+One interactive `Ctrl+C` on Windows was tested (`docs/validation/m9_benchmark_validation.md`). The
+scorer printed its summary and resumed correctly, but the summary's `committed` was one lower than
+the broker's group offset. Check the group offset after an interrupt. `SIGTERM` is not tested.
